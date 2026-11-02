@@ -2,7 +2,8 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LevelBadge from '../LevelBadge.jsx';
-import { INSTRUCTORS, initials } from '../../data/clubInfo.js';
+import { INSTRUCTORS, DISCIPLINES, initials } from '../../data/clubInfo.js';
+import { useAuthLink } from './AuthPopup.jsx';
 
 // Small gold label + big serif title + optional text
 export function SectionHead({ kicker, title, text }) {
@@ -23,6 +24,22 @@ export function Section({ alt = false, children }) {
     </section>
   );
 }
+
+// "What we teach": one card per discipline (list in src/data/clubInfo.js)
+export function DisciplineGrid() {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      {DISCIPLINES.map((key, i) => (
+        <div key={key} className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-5">
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[#e8ecf4] text-sm font-bold text-brand">{i + 1}</span>
+          <b className="text-[17px] leading-snug">{t(`public.disciplines.${key}`)}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 // Four cards: Beginner ... Master
 export function LevelCards() {
@@ -77,6 +94,7 @@ export function FaqGrid() {
 // Navy rounded box with a big sentence and buttons, at the end of a page
 export function JoinBanner({ title, text, showLogin = true }) {
   const { t } = useTranslation();
+  const authLink = useAuthLink();
   return (
     <div className="mx-auto mb-16 max-w-6xl px-4 sm:mb-20 sm:px-6">
       <div className="flex flex-col gap-6 rounded-3xl bg-brand p-8 text-white sm:p-10 md:flex-row md:items-center md:justify-between">
@@ -85,8 +103,8 @@ export function JoinBanner({ title, text, showLogin = true }) {
           <p className="mt-2 text-white/80">{text}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link to="/login?tab=signup" className="btn-round bg-white text-brand hover:bg-white/90">{t('public.join')}</Link>
-          {showLogin && <Link to="/login" className="btn-round-ghost border-white/40 text-white hover:bg-white/10">{t('auth.login')}</Link>}
+                        <Link to={authLink('signup')} className="btn-round bg-white text-brand hover:bg-white/90">{t('public.join')}</Link>
+          {showLogin && <Link to={authLink('login')} className="btn-round-ghost border-white/40 text-white hover:bg-white/10">{t('auth.login')}</Link>}
         </div>
       </div>
     </div>

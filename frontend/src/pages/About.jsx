@@ -1,8 +1,7 @@
 // Public "About us" page. No login needed.
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Section, SectionHead, LevelCards, InstructorList, FaqGrid, JoinBanner } from '../components/public/Sections.jsx';
-import { CLUB } from '../data/clubInfo.js';
+import { Section, SectionHead, LevelCards, InstructorList, FaqGrid, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';import { CLUB } from '../data/clubInfo.js';
 
 export default function About() {
   const { t } = useTranslation();
@@ -32,7 +31,13 @@ export default function About() {
         </div>
       </Section>
 
-      {/* ---------- Values ---------- */}
+      {/* ---------- What we teach ---------- */}
+      <Section>
+        <SectionHead kicker={t('public.teachKicker')} title={t('public.teachTitle')} text={t('public.teachText')} />
+        <DisciplineGrid />
+      </Section>
+
+      {/* ---------- Values ---------- */}      
       <Section alt>
         <SectionHead kicker={t('public.about.valuesKicker')} title={t('public.about.valuesTitle')} />
         <div className="grid gap-7 md:grid-cols-3">

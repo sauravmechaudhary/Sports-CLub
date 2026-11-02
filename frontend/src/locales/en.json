@@ -266,7 +266,19 @@
     "myPage": "My page",
     "join": "Join the club",
     "backHome": "Back to home",
-    "footer": {
+    "teachKicker": "What we teach",
+    "teachTitle": "We offer education in",
+    "teachText": "Historical fencing and martial arts, from medieval longsword to wrestling.",
+    "disciplines": {
+      "longsword": "German and Italian longsword",
+      "sidesword": "Bolognese side sword",
+      "rapier": "Rapier",
+      "saber": "Saber",
+      "messer": "Messer",
+      "gekiken": "Gekiken",
+      "wrestling": "Historical wrestling"
+    },
+        "footer": {
       "about": "Longsword club in Helsinki since {{year}}."
     },
     "teachesUpTo": "Teaches up to {{level}}",

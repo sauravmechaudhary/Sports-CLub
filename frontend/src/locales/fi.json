@@ -266,7 +266,18 @@
     "myPage": "Oma sivu",
     "join": "Liity seuraan",
     "backHome": "Takaisin etusivulle",
-    "footer": {
+    "teachKicker": "Mitä opetamme",
+    "teachTitle": "Tarjoamme opetusta",
+    "teachText": "Historiallista miekkailua ja kamppailulajeja, keskiaikaisesta pitkämiekasta painiin.",
+    "disciplines": {
+      "longsword": "Saksalainen ja italialainen pitkämiekka",
+      "sidesword": "Bolognalainen sivumiekka",
+      "rapier": "Rapiiri",
+      "saber": "Sapeli",
+      "messer": "Messer",
+      "gekiken": "Gekiken",
+      "wrestling": "Historiallinen paini"
+    },    "footer": {
       "about": "Pitkämiekkaseura Helsingissä vuodesta {{year}}."
     },
     "teachesUpTo": "Ohjaa tasolle {{level}} asti",

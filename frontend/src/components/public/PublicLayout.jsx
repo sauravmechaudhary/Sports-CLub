@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import LanguageSwitch from '../LanguageSwitch.jsx';
 import { Logo } from '../Navbar.jsx';
 import { CLUB } from '../../data/clubInfo.js';
+import AuthPopup, { useAuthLink } from './AuthPopup.jsx';
 
 // Small line icons (stroke uses the text color)
 const ICONS = {
@@ -32,9 +33,10 @@ export default function PublicLayout() {
   const { user } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const authLink = useAuthLink();
 
   // Close the menu when the page changes
-  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
 
   // While the menu is open: Esc closes it, and the page behind does not scroll
   useEffect(() => {
@@ -47,6 +49,10 @@ export default function PublicLayout() {
       document.body.style.overflow = '';
     };
   }, [menuOpen]);
+  
+  // When moving to another page, start at the top of it
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+  const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   const pages = [
     { to: '/', icon: 'home', label: t('public.nav.home') },
@@ -71,7 +77,8 @@ export default function PublicLayout() {
             <span className="hidden sm:inline">{t('public.menu')}</span>
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5 whitespace-nowrap font-display text-xl font-bold uppercase tracking-wide sm:text-2xl">
+                    {/* Club name = Home button. On Home already, it scrolls back to the top. */}
+          <Link to="/" onClick={toTop} className="flex items-center gap-2.5 whitespace-nowrap font-display text-xl font-bold uppercase tracking-wide hover:text-brand sm:text-2xl">
             <Logo />{t('brand')}
           </Link>
 
@@ -81,8 +88,8 @@ export default function PublicLayout() {
               <Link to="/dashboard" className="btn-round px-4 py-2 text-sm sm:px-5 sm:text-base">{t('public.myPage')}</Link>
             ) : (
               <>
-                <Link to="/login" className="hidden font-semibold sm:inline">{t('auth.login')}</Link>
-                <Link to="/login?tab=signup" className="btn-round px-4 py-2 text-sm sm:px-5 sm:text-base">{t('public.join')}</Link>
+                <Link to={authLink('login')} className="hidden font-semibold sm:inline">{t('auth.login')}</Link>
+                <Link to={authLink('signup')} className="btn-round px-4 py-2 text-sm sm:px-5 sm:text-base">{t('public.join')}</Link>
               </>
             )}
           </div>
@@ -133,8 +140,8 @@ export default function PublicLayout() {
             <Link to="/dashboard" tabIndex={menuOpen ? 0 : -1} className="btn-round w-full">{t('public.myPage')}</Link>
           ) : (
             <>
-              <Link to="/login?tab=signup" tabIndex={menuOpen ? 0 : -1} className="btn-round w-full">{t('public.join')}</Link>
-              <Link to="/login" tabIndex={menuOpen ? 0 : -1} className="btn-round-ghost w-full">{t('auth.login')}</Link>
+             <Link to={authLink('signup')} tabIndex={menuOpen ? 0 : -1} className="btn-round w-full">{t('public.join')}</Link>
+              <Link to={authLink('login')} tabIndex={menuOpen ? 0 : -1} className="btn-round-ghost w-full">{t('auth.login')}</Link>
             </>
           )}
           <div className="self-start"><LanguageSwitch /></div>
@@ -143,11 +150,13 @@ export default function PublicLayout() {
 
       <main><Outlet /></main>
 
+      {/* Log in / Create account pop-up (opens with ?auth=login or ?auth=signup) */}
+      <AuthPopup />
       {/* ---------- Footer ---------- */}
       <footer className="border-t border-line bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-gray-500 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
           <div>
-            <div className="mb-2 flex items-center gap-2 font-display text-xl font-bold uppercase text-ink"><Logo />{t('brand')}</div>
+                        <Link to="/" onClick={toTop} className="mb-2 flex items-center gap-2 font-display text-xl font-bold uppercase text-ink hover:text-brand"><Logo />{t('brand')}</Link>
             <p>{t('public.footer.about', { year: CLUB.founded })}</p>
           </div>
           <div><b className="footer-head">{t('contact.address')}</b>{CLUB.street}<br />{CLUB.city}</div>

@@ -29,18 +29,19 @@ const icons = {
 // Heights of the 4 staircase steps (Beginner -> Master), in pixels.
 const STEP_HEIGHTS = [22, 36, 50, 64];
 
-export default function Login() {
+// popup = shown inside the pop-up on Home / About us / Contact us (see components/public/AuthPopup.jsx)
+export default function Login({ popup = false, initialTab }) {
   const { t } = useTranslation();
   const { user, login, signup, loginWith, resetPassword, authError } = useAuth();
   // Opens on "Create account" when the link was /login?tab=signup (the "Join the club" buttons)
-  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') === 'signup' ? 'signup' : 'login'); // 'login' | 'signup'
+  const [tab, setTab] = useState(initialTab || (new URLSearchParams(window.location.search).get('tab') === 'signup' ? 'signup' : 'login')); // 'login' | 'signup'
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
   const [devUsers, setDevUsers] = useState([]);
   const [showAllDev, setShowAllDev] = useState(false);
-
+  
   // Dev mode: load the demo people so you can log in with one click.
   useEffect(() => {
     if (DEV_AUTH) api('/dev/users').then(setDevUsers).catch(() => setDevUsers([]));
@@ -103,11 +104,14 @@ export default function Login() {
     `-mb-px border-b-[3px] px-3.5 py-2.5 font-semibold ${tab === name ? 'border-pitch-500 text-ink' : 'border-transparent text-gray-500 hover:text-ink'}`;
 
   return (
-    <div className="min-h-screen bg-navy px-3 py-3 sm:px-4 sm:py-6">
-      <div className="mx-auto mb-3 flex max-w-5xl items-center justify-between text-white sm:mb-4">
-        <Link to="/" className="text-sm font-semibold text-white/80 hover:text-white">← {t('public.backHome')}</Link>
-        <LanguageSwitch dark />
-      </div>
+        <div className={popup ? '' : 'min-h-screen bg-navy px-3 py-3 sm:px-4 sm:py-6'}>
+      {/* In the pop-up, AuthPopup.jsx shows this top row instead */}
+      {!popup && (
+        <div className="mx-auto mb-3 flex max-w-5xl items-center justify-between text-white sm:mb-4">
+          <Link to="/" className="back-btn">← {t('public.backHome')}</Link>
+          <LanguageSwitch dark />
+        </div>
+      )}
 
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_rgba(0,0,0,0.55)] md:grid-cols-[1.1fr_1fr]">
         {/* ---------- Left: club panel ---------- */}
@@ -128,7 +132,10 @@ export default function Login() {
           <div className="relative flex flex-col gap-7 px-5 pt-6 sm:px-9 sm:pt-9">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pitch-500">{t('auth.eyebrow')}</span>
-              <h1 className="mb-3 mt-2 font-display text-[2.6rem] font-bold uppercase leading-[0.95] sm:text-6xl">{t('brand')}</h1>
+              {/* Clicking the club name goes to the public Home page */}
+              <h1 className="mb-3 mt-2 font-display text-[2.6rem] font-bold uppercase leading-[0.95] sm:text-6xl">
+                <Link to="/" className="hover:text-pitch-500">{t('brand')}</Link>
+              </h1>
               <p className="max-w-[32ch] text-base leading-relaxed text-white/90 sm:text-lg">{t('auth.lead')}</p>
             </div>
 
@@ -200,7 +207,7 @@ export default function Login() {
             {t('auth.orContinue')}
           </div>
           <div className="grid gap-2">
-            {['google', 'facebook', 'apple'].map((p) => (
+            {['google'].map((p) => (
               <button key={p} type="button" className="btn-ghost bg-white py-2.5" disabled={busy} onClick={() => handle(() => loginWith(p))}>
                 {icons[p]}{t(`auth.${p}`)}
               </button>

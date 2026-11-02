@@ -20,6 +20,9 @@ export const WEEKLY_SCHEDULE = [
   { day: 6, start: '10:00', end: '11:30', level: 1, instructor: 'Sanna Korhonen' },
 ];
 
+// maxLevel = highest level the instructor teaches// What the club teaches. The names shown on the site are in the language files under "public.disciplines".
+export const DISCIPLINES = ['longsword', 'sidesword', 'rapier', 'saber', 'messer', 'gekiken', 'wrestling'];
+
 // maxLevel = highest level the instructor teaches
 export const INSTRUCTORS = [
   { name: 'Mikko Laine', maxLevel: 4 },

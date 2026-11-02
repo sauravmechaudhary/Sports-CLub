@@ -28,7 +28,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-10 bg-ink text-field">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-2.5">
         {/* Logo goes back to the public Home page */}
-        <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold uppercase tracking-wide">
+                <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold uppercase tracking-wide hover:text-pitch-500">
           <Logo />{t('brand')}
         </Link>
         <nav className="order-3 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:flex-1">

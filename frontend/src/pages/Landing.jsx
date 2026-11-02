@@ -2,14 +2,15 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Section, SectionHead, LevelCards, InstructorList, JoinBanner } from '../components/public/Sections.jsx';
-import LevelBadge from '../components/LevelBadge.jsx';
+import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';import LevelBadge from '../components/LevelBadge.jsx';
 import { WEEKLY_SCHEDULE, nextSession } from '../data/clubInfo.js';
 import { locale, capitalize } from '../lib/dates.js';
+import { useAuthLink } from '../components/public/AuthPopup.jsx';
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const authLink = useAuthLink();
   const next = nextSession(1); // next Beginner training
   const dayName = (day) => capitalize(new Date(2026, 10, 1 + day).toLocaleDateString(locale(i18n.language), { weekday: 'long' })); // Nov 1 2026 is a Sunday
 
@@ -26,8 +27,8 @@ export default function Landing() {
               <Link to="/dashboard" className="btn-round">{t('public.myPage')}</Link>
             ) : (
               <>
-                <Link to="/login?tab=signup" className="btn-round">{t('public.join')}</Link>
-                <Link to="/login" className="btn-round-ghost">{t('auth.login')}</Link>
+                <Link to={authLink('signup')} className="btn-round">{t('public.join')}</Link>
+                <Link to={authLink('login')} className="btn-round-ghost">{t('auth.login')}</Link>
               </>
             )}
           </div>
@@ -45,8 +46,13 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- How it works ---------- */}
-      <Section>
+      {/* ---------- What we teach ---------- */}
+      <Section alt>
+        <SectionHead kicker={t('public.teachKicker')} title={t('public.teachTitle')} text={t('public.teachText')} />
+        <DisciplineGrid />
+      </Section>
+
+      {/* ---------- How it works ---------- */}      <Section>
         <SectionHead kicker={t('public.home.howKicker')} title={t('public.home.howTitle')} text={t('public.home.howText')} />
         <div className="grid gap-7 md:grid-cols-3">
           {[1, 2, 3].map((n) => (
