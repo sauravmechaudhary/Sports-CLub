@@ -7,7 +7,8 @@
     "account": "Account",
     "contact": "Contact",
     "admin": "Admin",
-    "logout": "Log out"
+    "logout": "Log out",
+    "myPage": "My page"
   },
   "roles": {
     "member": "Member",
@@ -73,7 +74,17 @@
     "loginLink": "Log in",
     "forgot": "Forgot password?",
     "resetSent": "We sent a password reset link to {{email}}. Check your inbox.",
-    "emailPlaceholder": "name@example.com"
+    "emailPlaceholder": "name@example.com",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "rules": {
+      "length": "At least 8 characters",
+      "case": "Upper and lower case letters",
+      "number": "At least one number",
+      "special": "One special character (! ? # @ …)"
+    },
+    "ruleMet": "done",
+    "ruleNotMet": "not yet"
   },
   "home": {
     "hi": "Hi, {{name}}",
@@ -235,13 +246,116 @@
     "auth_wrong_password": "Email or password is wrong. Check them and try again.",
     "auth_user_not_found": "No account with that email. Create an account first.",
     "auth_email_already_in_use": "An account with this email already exists. Log in instead.",
-    "auth_weak_password": "Password needs at least 6 characters.",
+    "auth_weak_password": "Your password does not meet all the rules yet. Check the list under the password.",
     "auth_popup_closed_by_user": "The login window was closed before finishing.",
     "auth_too_many_requests": "Too many attempts. Wait a minute and try again.",
     "auth_account_exists_with_different_credential": "This email is already used with another login method. Use that one.",
     "auth_network_request_failed": "No internet connection. Check your connection and try again.",
     "email_first": "Type your email above first, then click \"Forgot password?\".",
     "auth_invalid_email": "That email address does not look right. Check it and try again.",
-    "auth_missing_email": "Type your email address first."
+    "auth_missing_email": "Type your email address first.",
+    "reset_dev": "Password reset works once Firebase login is turned on (see README).",
+    "weak_password": "Your password does not meet all the rules yet. Check the list under the password."
+  },
+  "public": {
+    "nav": {
+      "home": "Home",
+      "about": "About us",
+      "contact": "Contact us"
+    },
+    "myPage": "My page",
+    "join": "Join the club",
+    "backHome": "Back to home",
+    "footer": {
+      "about": "Longsword club in Helsinki since {{year}}."
+    },
+    "teachesUpTo": "Teaches up to {{level}}",
+    "levelsKicker": "Four levels",
+    "instructorsKicker": "Instructors",
+    "faqKicker": "Questions",
+    "levelText": {
+      "1": "Guards, footwork and the basic cuts. No experience needed.",
+      "2": "Partner drills, timing and distance.",
+      "3": "Free sparring in full protective gear.",
+      "4": "Tournament level. Helps guide newer fencers."
+    },
+    "faq": {
+      "sword": {
+        "q": "Do I need my own sword?",
+        "a": "No. The club lends training swords and basic gear to Beginners."
+      },
+      "age": {
+        "q": "How old do I need to be?",
+        "a": "Trainings are for adults (18+)."
+      },
+      "join": {
+        "q": "How do I join?",
+        "a": "Create an account on this site and sign up for a Beginner training."
+      }
+    },
+    "home": {
+      "kicker": "Longsword club · Helsinki",
+      "title": "Learn the longsword with a club that grows with you",
+      "lead": "Book trainings online, see who is on the floor, and move up from Beginner to Master with your instructor.",
+      "nextBeginner": "Next Beginner training",
+      "withInstructor": "with {{name}}",
+      "howKicker": "How it works",
+      "howTitle": "From first class to Master",
+      "howText": "Everything happens on this site: no paper lists, no group chats.",
+      "step1": "Create an account",
+      "step1Text": "Sign up with Google, Facebook, Apple or email. You start at Beginner level.",
+      "step2": "Book your trainings",
+      "step2Text": "Pick sessions from the calendar. You see the instructor and who else is coming.",
+      "step3": "Level up",
+      "step3Text": "When you are ready, an instructor verifies your skills and the admin moves you up.",
+      "levelsTitle": "Find your level",
+      "levelsText": "Each training is for one level. You can join your own level and the ones below it.",
+      "scheduleKicker": "Weekly schedule",
+      "scheduleTitle": "When we train",
+      "day": "Day",
+      "time": "Time",
+      "instructorsTitle": "Who teaches",
+      "bannerTitle": "Your first training is one click away",
+      "bannerText": "Create an account and book a Beginner session this week."
+    },
+    "about": {
+      "title": "A longsword club for every level",
+      "lead": "Who we are, how we train and who teaches you.",
+      "storyKicker": "Since {{year}}",
+      "storyTitle": "Our story",
+      "story1": "Sports club started in {{year}}, when a group of friends began practising longsword in a school gym in Helsinki. Today we train several times a week with four instructors.",
+      "story2": "We study historical European longsword fencing: the guards, cuts and plays from old fencing books, trained safely with modern gear. You don't need any experience to start.",
+      "valuesKicker": "Our values",
+      "valuesTitle": "What we care about",
+      "values": {
+        "safety": {
+          "title": "Safety first",
+          "text": "Protective gear for sparring, checked blades and a warm-up before every session."
+        },
+        "respect": {
+          "title": "Respect",
+          "text": "We salute our partner before and after every bout. Everyone is welcome."
+        },
+        "steps": {
+          "title": "Step by step",
+          "text": "Four clear levels. You move up when an instructor sees you are ready."
+        }
+      },
+      "levelsKicker": "How you progress",
+      "levelsTitle": "Four levels",
+      "levelsText": "An instructor verifies your skills, then the admin moves you up one level.",
+      "instructorsTitle": "Meet the instructors",
+      "faqTitle": "Good to know",
+      "bannerTitle": "Ready to try?",
+      "bannerText": "Book your first Beginner training."
+    },
+    "contact": {
+      "title": "Questions? Write to us",
+      "formTitle": "Send a message",
+      "messagePlaceholder": "Write your question here…",
+      "faqTitle": "Before you write"
+    },
+    "menu": "Menu",
+    "close": "Close"
   }
 }

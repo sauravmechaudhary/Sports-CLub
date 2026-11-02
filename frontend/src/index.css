@@ -14,5 +14,10 @@
   .btn-sm { @apply px-3 py-1 text-sm; }
   .input { @apply w-full min-w-0 rounded-lg border border-line bg-field px-3 py-2 focus:border-pitch-600 focus:outline-none focus:ring-2 focus:ring-pitch-100; }
   .field { @apply flex min-w-0 flex-col gap-1 text-sm font-semibold; }
+  /* Public pages (Home, About us, Contact us) */
+  .btn-round { @apply inline-flex items-center justify-center whitespace-nowrap rounded-full bg-brand px-5 py-2.5 font-semibold text-white hover:bg-ink disabled:opacity-50; }
+  .btn-round-ghost { @apply inline-flex items-center justify-center whitespace-nowrap rounded-full border border-line px-5 py-2.5 font-semibold text-ink hover:bg-white; }
+  .kicker { @apply text-[11.5px] font-semibold uppercase tracking-[0.14em] text-pitch-600; }
+  .footer-head { @apply mb-2 block text-xs font-semibold uppercase tracking-wider text-ink; }
   .pill { @apply inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
 }

@@ -64,11 +64,15 @@ With the fake backend, a new Firebase login becomes a Beginner member. Log in wi
 | File | What it is |
 |---|---|
 | `src/App.jsx` | All pages and who may open them |
+| `src/pages/Landing.jsx` | **Public Home page** (first page visitors see) |
+| `src/pages/About.jsx` | **Public About us page** |
+| `src/pages/Contact.jsx` | **Public Contact us page** + message form |
+| `src/components/public/` | Menu, footer and shared blocks of the public pages |
+| `src/data/clubInfo.js` | Club address, weekly timetable and instructors shown on the public pages |
 | `src/pages/Login.jsx` | Login + sign-up (Google, Facebook, Apple, email) |
-| `src/pages/Home.jsx` | Home – different for member / instructor / admin |
+| `src/pages/Home.jsx` | "My page" after login (`/dashboard`) – different for member / instructor / admin |
 | `src/pages/Calendar.jsx` | Month calendar + the selected day's trainings with instructor and who signed up |
 | `src/pages/Account.jsx` | Profile, level-up request (member), verify requests (instructor) |
-| `src/pages/Contact.jsx` | Club info + contact form. Address and phone at the top of the file |
 | `src/pages/Admin.jsx` | Admin tabs. Each tab is a file in `src/components/admin/` |
 | `src/components/SessionCard.jsx` | One training: sign up / cancel / attendance ticks / remove |
 | `src/components/Navbar.jsx` | Top menu |

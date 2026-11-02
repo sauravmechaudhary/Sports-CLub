@@ -8,6 +8,7 @@ export default {
       colors: {
         pitch: { 50: '#faf5ea', 100: '#f1e6cc', 500: '#c8a45c', 600: '#8a6a2c', 700: '#6f5522' },
         navy: '#0b1020', // login page background, matches the sword photo
+        brand: '#1f3a6b', // navy-blue buttons on the public pages (Home, About us, Contact us)
         ink: '#141a2b', // text and top bar
         field: '#f3f4f7',
         line: '#dcdfe6',
@@ -16,6 +17,7 @@ export default {
       fontFamily: {
         sans: ['Barlow', 'system-ui', 'sans-serif'],
         display: ['"Barlow Condensed"', '"Arial Narrow"', 'sans-serif'],
+        serif: ['Lora', 'Georgia', 'serif'], // headings on the public pages
       },
     },
   },

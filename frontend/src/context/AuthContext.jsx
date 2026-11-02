@@ -76,8 +76,8 @@ export function AuthProvider({ children }) {
   // "Forgot password?": Firebase emails the person a link to choose a new password.
   async function resetPassword(email) {
     if (DEV_AUTH) {
-      const err = new Error('social_dev');
-      err.code = 'social_dev';
+      const err = new Error('reset_dev');
+      err.code = 'reset_dev';
       throw err;
     }
     await sendPasswordResetEmail(auth, email);

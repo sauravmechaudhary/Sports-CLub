@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import LanguageSwitch from './LanguageSwitch.jsx';
@@ -13,30 +13,29 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const links = [
-    { to: '/', label: t('nav.home') },
+    { to: '/dashboard', label: t('nav.myPage') },
     { to: '/calendar', label: t('nav.calendar') },
     { to: '/account', label: t('nav.account') },
-    { to: '/contact', label: t('nav.contact') },
   ];
   if (user?.role === 'admin') links.push({ to: '/admin', label: t('nav.admin') });
 
   async function handleLogout() {
     await logout();
-    navigate('/login');
+    navigate('/');
   }
 
   return (
     <header className="sticky top-0 z-10 bg-ink text-field">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-2.5">
-        <div className="flex items-center gap-2.5 font-display text-2xl font-bold uppercase tracking-wide">
+        {/* Logo goes back to the public Home page */}
+        <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold uppercase tracking-wide">
           <Logo />{t('brand')}
-        </div>
+        </Link>
         <nav className="order-3 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:flex-1">
           {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
-              end={l.to === '/'}
               className={({ isActive }) =>
                 `whitespace-nowrap rounded-md px-3 py-2 font-semibold ${isActive ? 'opacity-100 shadow-[inset_0_-3px_0_#c8a45c]' : 'opacity-70 hover:bg-white/10 hover:opacity-100'}`}
             >

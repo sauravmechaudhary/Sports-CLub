@@ -1,7 +1,7 @@
 // Login + sign-up page.
 // Layout: left = club panel with the sword photo, right = email form first, then Google / Facebook / Apple.
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DEV_AUTH } from '../lib/firebase.js';
@@ -10,6 +10,9 @@ import { resetMockData } from '../mock/mockApi.js';
 import { errorText } from '../lib/errors.js';
 import Alert from '../components/Alert.jsx';
 import LanguageSwitch from '../components/LanguageSwitch.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
+import PasswordChecklist from '../components/PasswordChecklist.jsx';
+import { isStrongPassword } from '../lib/passwordRules.js';
 
 const icons = {
   google: (
@@ -29,7 +32,8 @@ const STEP_HEIGHTS = [22, 36, 50, 64];
 export default function Login() {
   const { t } = useTranslation();
   const { user, login, signup, loginWith, resetPassword, authError } = useAuth();
-  const [tab, setTab] = useState('login'); // 'login' | 'signup'
+  // Opens on "Create account" when the link was /login?tab=signup (the "Join the club" buttons)
+  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') === 'signup' ? 'signup' : 'login'); // 'login' | 'signup'
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
@@ -44,7 +48,7 @@ export default function Login() {
 
   useEffect(() => { if (authError) setError(errorText(t, authError)); }, [authError, t]);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
 
   const isLogin = tab === 'login';
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -65,8 +69,17 @@ export default function Login() {
 
   function onSubmit(e) {
     e.preventDefault();
-    if (isLogin) handle(() => login(form.email, form.password));
-    else handle(() => signup(form.name, form.email, form.password));
+    if (isLogin) {
+      handle(() => login(form.email, form.password));
+      return;
+    }
+    // New account: the password must meet every rule in src/lib/passwordRules.js
+    if (!isStrongPassword(form.password)) {
+      setInfo('');
+      setError(t('errors.weak_password'));
+      return;
+    }
+    handle(() => signup(form.name, form.email, form.password));
   }
 
   function forgotPassword() {
@@ -91,7 +104,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-navy px-3 py-3 sm:px-4 sm:py-6">
-      <div className="mx-auto mb-3 flex max-w-5xl justify-end text-white sm:mb-4"><LanguageSwitch dark /></div>
+      <div className="mx-auto mb-3 flex max-w-5xl items-center justify-between text-white sm:mb-4">
+        <Link to="/" className="text-sm font-semibold text-white/80 hover:text-white">← {t('public.backHome')}</Link>
+        <LanguageSwitch dark />
+      </div>
 
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_rgba(0,0,0,0.55)] md:grid-cols-[1.1fr_1fr]">
         {/* ---------- Left: club panel ---------- */}
@@ -155,38 +171,41 @@ export default function Login() {
             <label className="field">{t('common.email')}
               <input className="input" name="email" type="email" value={form.email} onChange={update} required autoComplete="email" placeholder={t('auth.emailPlaceholder')} />
             </label>
-            {/* In dev mode there is no password: you log in by email only. */}
-            {!DEV_AUTH && (
-              <div className="flex flex-col gap-1.5">
-                <label className="field">{t('common.password')}
-                  <input className="input" name="password" type="password" minLength={6} value={form.password} onChange={update} required autoComplete={isLogin ? 'current-password' : 'new-password'} />
-                </label>
-                {isLogin && (
-                  <button type="button" onClick={forgotPassword} className="self-end text-[13px] font-semibold text-pitch-600 hover:underline">
-                    {t('auth.forgot')}
-                  </button>
-                )}
-              </div>
-            )}
+            {/* Password with the eye button (src/components/PasswordInput.jsx).
+                In dev mode any password works, because the fake backend does not check it. */}
+            <div className="flex flex-col gap-1.5">
+              <label className="field">{t('common.password')}
+                <PasswordInput
+                  name="password"
+                  value={form.password}
+                  onChange={update}
+                  required
+                  minLength={isLogin ? undefined : 8}
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
+                />
+              </label>
+              {isLogin ? (
+                <button type="button" onClick={forgotPassword} className="self-end text-[13px] font-semibold text-pitch-600 hover:underline">
+                  {t('auth.forgot')}
+                </button>
+              ) : (
+                <PasswordChecklist password={form.password} />
+              )}
+            </div>
             <button className="btn py-2.5" type="submit" disabled={busy}>{isLogin ? t('auth.loginBtn') : t('auth.signupBtn')}</button>
           </form>
 
-          {/* 2. Google login only */}
-            <div className="flex items-center gap-3 text-[13px] text-gray-500 before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">
-              {t('auth.orContinue')}
-            </div>
-
-              <div className="grid gap-2">
-                <button
-                  type="button"
-                  className="btn-ghost bg-white py-2.5"
-                  disabled={busy}
-                  onClick={() => handle(() => loginWith('google'))}
-                    >
-                  {icons.google}
-                  {t('auth.google')}
-                </button>
-              </div>
+          {/* 2. Other ways to log in */}
+          <div className="flex items-center gap-3 text-[13px] text-gray-500 before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">
+            {t('auth.orContinue')}
+          </div>
+          <div className="grid gap-2">
+            {['google', 'facebook', 'apple'].map((p) => (
+              <button key={p} type="button" className="btn-ghost bg-white py-2.5" disabled={busy} onClick={() => handle(() => loginWith(p))}>
+                {icons[p]}{t(`auth.${p}`)}
+              </button>
+            ))}
+          </div>
 
           {/* 3. Switch between log in and create account */}
           <p className="text-center text-[13px] text-gray-500">

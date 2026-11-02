@@ -7,7 +7,8 @@
     "account": "Tili",
     "contact": "Yhteystiedot",
     "admin": "Ylläpito",
-    "logout": "Kirjaudu ulos"
+    "logout": "Kirjaudu ulos",
+    "myPage": "Oma sivu"
   },
   "roles": {
     "member": "Jäsen",
@@ -73,7 +74,17 @@
     "loginLink": "Kirjaudu",
     "forgot": "Unohtuiko salasana?",
     "resetSent": "Lähetimme salasanan palautuslinkin osoitteeseen {{email}}. Tarkista sähköpostisi.",
-    "emailPlaceholder": "nimi@esimerkki.fi"
+    "emailPlaceholder": "nimi@esimerkki.fi",
+    "showPassword": "Näytä salasana",
+    "hidePassword": "Piilota salasana",
+    "rules": {
+      "length": "Vähintään 8 merkkiä",
+      "case": "Isoja ja pieniä kirjaimia",
+      "number": "Vähintään yksi numero",
+      "special": "Yksi erikoismerkki (! ? # @ …)"
+    },
+    "ruleMet": "valmis",
+    "ruleNotMet": "ei vielä"
   },
   "home": {
     "hi": "Hei, {{name}}",
@@ -235,13 +246,116 @@
     "auth_wrong_password": "Sähköposti tai salasana on väärin. Tarkista ja yritä uudelleen.",
     "auth_user_not_found": "Tällä sähköpostilla ei ole tiliä. Luo tili ensin.",
     "auth_email_already_in_use": "Tällä sähköpostilla on jo tili. Kirjaudu sisään.",
-    "auth_weak_password": "Salasanassa pitää olla vähintään 6 merkkiä.",
+    "auth_weak_password": "Salasana ei vielä täytä kaikkia ehtoja. Tarkista lista salasanan alla.",
     "auth_popup_closed_by_user": "Kirjautumisikkuna suljettiin kesken.",
     "auth_too_many_requests": "Liian monta yritystä. Odota hetki ja yritä uudelleen.",
     "auth_account_exists_with_different_credential": "Sähköposti on jo käytössä toisella kirjautumistavalla. Käytä sitä.",
     "auth_network_request_failed": "Ei verkkoyhteyttä. Tarkista yhteys ja yritä uudelleen.",
     "email_first": "Kirjoita ensin sähköpostisi yllä olevaan kenttään ja napsauta sitten \"Unohtuiko salasana?\".",
     "auth_invalid_email": "Sähköpostiosoite ei näytä oikealta. Tarkista se.",
-    "auth_missing_email": "Kirjoita ensin sähköpostiosoitteesi."
+    "auth_missing_email": "Kirjoita ensin sähköpostiosoitteesi.",
+    "reset_dev": "Salasanan palautus toimii, kun Firebase-kirjautuminen on käytössä (katso README).",
+    "weak_password": "Salasana ei vielä täytä kaikkia ehtoja. Tarkista lista salasanan alla."
+  },
+  "public": {
+    "nav": {
+      "home": "Etusivu",
+      "about": "Meistä",
+      "contact": "Ota yhteyttä"
+    },
+    "myPage": "Oma sivu",
+    "join": "Liity seuraan",
+    "backHome": "Takaisin etusivulle",
+    "footer": {
+      "about": "Pitkämiekkaseura Helsingissä vuodesta {{year}}."
+    },
+    "teachesUpTo": "Ohjaa tasolle {{level}} asti",
+    "levelsKicker": "Neljä tasoa",
+    "instructorsKicker": "Ohjaajat",
+    "faqKicker": "Kysymykset",
+    "levelText": {
+      "1": "Asennot, jalkatyö ja perusleikkaukset. Kokemusta ei tarvita.",
+      "2": "Pariharjoitukset, ajoitus ja etäisyys.",
+      "3": "Vapaa ottelu täysissä suojavarusteissa.",
+      "4": "Kilpailutaso. Auttaa uudempia miekkailijoita."
+    },
+    "faq": {
+      "sword": {
+        "q": "Tarvitsenko oman miekan?",
+        "a": "Et. Seura lainaa harjoitusmiekat ja perusvarusteet aloittelijoille."
+      },
+      "age": {
+        "q": "Kuinka vanha minun pitää olla?",
+        "a": "Treenit ovat aikuisille (18+)."
+      },
+      "join": {
+        "q": "Miten liityn?",
+        "a": "Luo tili tällä sivustolla ja ilmoittaudu aloittelijoiden treeniin."
+      }
+    },
+    "home": {
+      "kicker": "Pitkämiekkaseura · Helsinki",
+      "title": "Opi pitkämiekkaa seurassa, joka kasvaa kanssasi",
+      "lead": "Varaa treenit verkossa, näe ketkä ovat salilla ja etene aloittelijasta mestariksi ohjaajasi kanssa.",
+      "nextBeginner": "Seuraava aloittelijoiden treeni",
+      "withInstructor": "ohjaajana {{name}}",
+      "howKicker": "Näin se toimii",
+      "howTitle": "Ensimmäisestä treenistä mestariksi",
+      "howText": "Kaikki hoituu tällä sivustolla: ei paperilistoja, ei ryhmächattejä.",
+      "step1": "Luo tili",
+      "step1Text": "Rekisteröidy Googlella, Facebookilla, Applella tai sähköpostilla. Aloitat aloittelijatasolta.",
+      "step2": "Varaa treenit",
+      "step2Text": "Valitse treenit kalenterista. Näet ohjaajan ja muut osallistujat.",
+      "step3": "Nouse tasolla",
+      "step3Text": "Kun olet valmis, ohjaaja vahvistaa taitosi ja ylläpitäjä nostaa tasoasi.",
+      "levelsTitle": "Löydä tasosi",
+      "levelsText": "Jokainen treeni on yhdelle tasolle. Voit osallistua oman tasosi ja sitä alempien tasojen treeneihin.",
+      "scheduleKicker": "Viikko-ohjelma",
+      "scheduleTitle": "Milloin treenataan",
+      "day": "Päivä",
+      "time": "Aika",
+      "instructorsTitle": "Ketkä ohjaavat",
+      "bannerTitle": "Ensimmäinen treenisi on yhden klikkauksen päässä",
+      "bannerText": "Luo tili ja varaa aloittelijoiden treeni jo tällä viikolla."
+    },
+    "about": {
+      "title": "Pitkämiekkaseura kaikille tasoille",
+      "lead": "Keitä olemme, miten treenaamme ja ketkä sinua ohjaavat.",
+      "storyKicker": "Vuodesta {{year}}",
+      "storyTitle": "Tarinamme",
+      "story1": "Urheiluseura sai alkunsa vuonna {{year}}, kun joukko ystäviä alkoi harjoitella pitkämiekkaa helsinkiläisen koulun salilla. Nyt treenaamme useita kertoja viikossa neljän ohjaajan kanssa.",
+      "story2": "Harjoittelemme historiallista eurooppalaista pitkämiekkailua: vanhojen miekkailukirjojen asentoja, leikkauksia ja tekniikoita, turvallisesti nykyaikaisilla varusteilla. Aiempaa kokemusta ei tarvita.",
+      "valuesKicker": "Arvomme",
+      "valuesTitle": "Mikä meille on tärkeää",
+      "values": {
+        "safety": {
+          "title": "Turvallisuus ensin",
+          "text": "Suojavarusteet otteluissa, tarkastetut miekat ja alkulämmittely jokaisessa treenissä."
+        },
+        "respect": {
+          "title": "Kunnioitus",
+          "text": "Tervehdimme paria ennen ja jälkeen jokaisen ottelun. Kaikki ovat tervetulleita."
+        },
+        "steps": {
+          "title": "Askel kerrallaan",
+          "text": "Neljä selkeää tasoa. Nouset tasolla, kun ohjaaja näkee sinun olevan valmis."
+        }
+      },
+      "levelsKicker": "Näin etenet",
+      "levelsTitle": "Neljä tasoa",
+      "levelsText": "Ohjaaja vahvistaa taitosi, minkä jälkeen ylläpitäjä nostaa tasoasi yhdellä.",
+      "instructorsTitle": "Tutustu ohjaajiin",
+      "faqTitle": "Hyvä tietää",
+      "bannerTitle": "Valmis kokeilemaan?",
+      "bannerText": "Varaa ensimmäinen aloittelijoiden treenisi."
+    },
+    "contact": {
+      "title": "Kysyttävää? Kirjoita meille",
+      "formTitle": "Lähetä viesti",
+      "messagePlaceholder": "Kirjoita kysymyksesi tähän…",
+      "faqTitle": "Ennen kuin kirjoitat"
+    },
+    "menu": "Valikko",
+    "close": "Sulje"
   }
 }
