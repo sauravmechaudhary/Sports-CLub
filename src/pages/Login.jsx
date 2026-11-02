@@ -171,17 +171,22 @@ export default function Login() {
             <button className="btn py-2.5" type="submit" disabled={busy}>{isLogin ? t('auth.loginBtn') : t('auth.signupBtn')}</button>
           </form>
 
-          {/* 2. Other ways to log in */}
-          <div className="flex items-center gap-3 text-[13px] text-gray-500 before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">
-            {t('auth.orContinue')}
-          </div>
-          <div className="grid gap-2">
-            {['google', 'facebook', 'apple'].map((p) => (
-              <button key={p} type="button" className="btn-ghost bg-white py-2.5" disabled={busy} onClick={() => handle(() => loginWith(p))}>
-                {icons[p]}{t(`auth.${p}`)}
-              </button>
-            ))}
-          </div>
+          {/* 2. Google login only */}
+            <div className="flex items-center gap-3 text-[13px] text-gray-500 before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">
+              {t('auth.orContinue')}
+            </div>
+
+              <div className="grid gap-2">
+                <button
+                  type="button"
+                  className="btn-ghost bg-white py-2.5"
+                  disabled={busy}
+                  onClick={() => handle(() => loginWith('google'))}
+                    >
+                  {icons.google}
+                  {t('auth.google')}
+                </button>
+              </div>
 
           {/* 3. Switch between log in and create account */}
           <p className="text-center text-[13px] text-gray-500">
