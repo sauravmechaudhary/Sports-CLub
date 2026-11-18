@@ -1,0 +1,165 @@
+import {
+  CalendarDays,
+  Clock,
+  Download,
+  Ellipsis,
+  GraduationCap,
+  Layers,
+  LogOut,
+  ScrollText,
+  SignalHigh,
+  Swords,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { Link, useLocation } from "react-router";
+import { useTranslations } from "use-intl";
+
+import { useAuth } from "@/context/AuthContext";
+import { cx } from "@/lib/cx";
+
+const ITEMS = {
+  calendar: { key: "calendar", href: "/calendar", icon: CalendarDays },
+  teaching: { key: "teaching", href: "/teaching", icon: GraduationCap },
+  profile: { key: "profile", href: "/profile", icon: UserRound },
+  people: { key: "people", href: "/admin/people", icon: Users },
+  groups: { key: "groups", href: "/admin/groups", icon: Layers },
+  sessions: { key: "sessions", href: "/admin/sessions", icon: Clock },
+  disciplines: { key: "disciplines", href: "/admin/disciplines", icon: Swords },
+  levels: { key: "levels", href: "/admin/levels", icon: SignalHigh },
+  export: { key: "export", href: "/admin/export", icon: Download },
+  auditLog: { key: "auditLog", href: "/admin/audit-log", icon: ScrollText },
+  more: { key: "more", href: "/admin", icon: Ellipsis },
+};
+
+// What each role sees. The bottom bar on phones has room for at most five items, so
+// admins get a "More" page with the rest.
+const SIDEBAR = {
+  MEMBER: ["calendar", "profile"],
+  INSTRUCTOR: ["calendar", "teaching", "profile"],
+  ADMIN: [
+    "calendar",
+    "people",
+    "groups",
+    "sessions",
+    "disciplines",
+    "levels",
+    "export",
+    "auditLog",
+    "profile",
+  ],
+};
+const BOTTOM_BAR = {
+  MEMBER: ["calendar", "profile"],
+  INSTRUCTOR: ["calendar", "teaching", "profile"],
+  ADMIN: ["calendar", "people", "groups", "sessions", "more"],
+};
+
+/** The item whose link is the longest match for the current URL is the active one. */
+function activeKey(pathname, keys) {
+  return keys
+    .filter(
+      (key) =>
+        pathname === ITEMS[key].href ||
+        pathname.startsWith(`${ITEMS[key].href}/`),
+    )
+    .sort((a, b) => ITEMS[b].href.length - ITEMS[a].href.length)[0];
+}
+
+export function AppNav({ role, name }) {
+  const t = useTranslations("Nav");
+  const { pathname } = useLocation();
+  const sidebarActive = activeKey(pathname, SIDEBAR[role]);
+  const bottomActive = activeKey(pathname, BOTTOM_BAR[role]);
+
+  return (
+    <>
+      {/* Phones: top bar with the app name and log out */}
+      <header className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-2 md:hidden">
+        <span className="text-lg font-bold text-brand-800">{t("appName")}</span>
+        <LogoutButton label={t("logout")} />
+      </header>
+
+      {/* Desktop: sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-dvh">
+        <div className="px-6 py-5 text-xl font-bold text-brand-800">
+          {t("appName")}
+        </div>
+        <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-3">
+          <ul className="flex flex-col gap-1">
+            {SIDEBAR[role].map((key) => {
+              const { href, icon: Icon } = ITEMS[key];
+              const active = key === sidebarActive;
+              return (
+                <li key={key}>
+                  <Link
+                    to={href}
+                    aria-current={active ? "page" : undefined}
+                    className={cx(
+                      "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
+                      active
+                        ? "bg-brand-50 text-brand-800"
+                        : "text-neutral-700 hover:bg-neutral-100",
+                    )}
+                  >
+                    <Icon aria-hidden className="size-5" />
+                    {t(key)}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <div className="border-t border-neutral-200 p-4">
+          <p className="mb-2 truncate text-sm text-neutral-700">
+            {t("signedInAs", { name })}
+          </p>
+          <LogoutButton label={t("logout")} />
+        </div>
+      </aside>
+
+      {/* Phones: bottom navigation */}
+      <nav
+        aria-label={t("main")}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="flex">
+          {BOTTOM_BAR[role].map((key) => {
+            const { href, icon: Icon } = ITEMS[key];
+            const active = key === bottomActive;
+            return (
+              <li key={key} className="flex-1">
+                <Link
+                  to={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium",
+                    active ? "text-brand-700" : "text-neutral-600",
+                  )}
+                >
+                  <Icon aria-hidden className="size-6" />
+                  {t(key)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+function LogoutButton({ label }) {
+  const { logout } = useAuth();
+
+  return (
+    <button
+      type="button"
+      onClick={() => logout()}
+      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+    >
+      <LogOut aria-hidden className="size-5" />
+      {label}
+    </button>
+  );
+}
