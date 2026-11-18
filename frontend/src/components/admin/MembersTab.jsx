@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api.js';
+import { LEVELS } from '../../lib/levels.js';
 import { formatDate, iso } from '../../lib/dates.js';
 import StatusPill from '../StatusPill.jsx';
 
@@ -70,7 +71,7 @@ export default function MembersTab({ feedback }) {
                 <td className="px-3 py-2.5">
                   <select className="input w-auto py-1" value={m.level} aria-label={t('common.level')}
                     onChange={(e) => update(m, { level: Number(e.target.value) }, t('admin.levelChanged'))}>
-                    {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
+                    {LEVELS.map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
                   </select>
                 </td>
                 <td className="px-3 py-2.5"><StatusPill status={m.status} /></td>

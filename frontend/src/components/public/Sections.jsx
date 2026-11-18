@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LevelBadge from '../LevelBadge.jsx';
+import { LEVELS } from '../../lib/levels.js';
 import { INSTRUCTORS, DISCIPLINES, initials } from '../../data/clubInfo.js';
 import { useAuthLink } from './AuthPopup.jsx';
 
@@ -41,12 +42,12 @@ export function DisciplineGrid() {
 }
 
 
-// Four cards: Beginner ... Master
+// One card per level: Beginner ... Advanced
 export function LevelCards() {
   const { t } = useTranslation();
   return (
-    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-      {[1, 2, 3, 4].map((level) => (
+    <div className="grid gap-3.5 sm:grid-cols-3">
+      {LEVELS.map((level) => (
         <div key={level} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-5">
           <LevelBadge level={level} />
           <p className="text-[15px] leading-relaxed text-gray-500">{t(`public.levelText.${level}`)}</p>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api.js';
+import { LEVELS } from '../../lib/levels.js';
 
 export default function InstructorsTab({ feedback }) {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ export default function InstructorsTab({ feedback }) {
                 <td className="px-3 py-2.5">{i.email}</td>
                 <td className="px-3 py-2.5">
                   <select className="input w-auto py-1" value={i.maxLevel ?? 1} aria-label={t('account.teaches')} onChange={(e) => setMaxLevel(i, Number(e.target.value))}>
-                    {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
+                    {LEVELS.map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
                   </select>
                 </td>
                 <td className="px-3 py-2.5">
@@ -85,7 +86,7 @@ export default function InstructorsTab({ feedback }) {
             <label className="field">{t('common.email')}<input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
             <label className="field">{t('account.teaches')}
               <select className="input" value={form.maxLevel} onChange={(e) => setForm({ ...form, maxLevel: Number(e.target.value) })}>
-                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
+                {LEVELS.map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
               </select>
             </label>
           </div>

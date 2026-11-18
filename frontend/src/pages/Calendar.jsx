@@ -8,7 +8,7 @@ import { capitalize, formatDate, iso, locale, todayISO } from '../lib/dates.js';
 import Alert from '../components/Alert.jsx';
 import SessionCard from '../components/SessionCard.jsx';
 
-const levelBorder = { 1: 'border-pitch-100', 2: 'border-pitch-500/50', 3: 'border-pitch-500', 4: 'border-pitch-700' };
+const levelBorder = { 1: 'border-pitch-100', 2: 'border-pitch-500', 3: 'border-pitch-700' };
 
 export default function Calendar() {
   const { t, i18n } = useTranslation();

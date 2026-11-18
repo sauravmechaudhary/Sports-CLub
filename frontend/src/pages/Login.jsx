@@ -13,6 +13,7 @@ import LanguageSwitch from '../components/LanguageSwitch.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import PasswordChecklist from '../components/PasswordChecklist.jsx';
 import { isStrongPassword } from '../lib/passwordRules.js';
+import { LEVELS } from '../lib/levels.js';
 
 const icons = {
   google: (
@@ -26,8 +27,8 @@ const icons = {
   ),
 };
 
-// Heights of the 4 staircase steps (Beginner -> Master), in pixels.
-const STEP_HEIGHTS = [22, 36, 50, 64];
+// Heights of the staircase steps (Beginner -> Advanced), in pixels. One number per level.
+const STEP_HEIGHTS = [22, 43, 64];
 
 // popup = shown inside the pop-up on Home / About us / Contact us (see components/public/AuthPopup.jsx)
 export default function Login({ popup = false, initialTab }) {
@@ -142,8 +143,8 @@ export default function Login({ popup = false, initialTab }) {
             {/* Level staircase: desktop only, there is no room for it on a phone. */}
             <div className="hidden max-w-sm flex-col gap-2.5 md:flex">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70">{t('auth.levelsTitle')}</span>
-              <div className="grid grid-cols-4 items-end gap-1.5">
-                {[1, 2, 3, 4].map((level) => (
+              <div className="grid grid-cols-3 items-end gap-1.5">
+                {LEVELS.map((level) => (
                   <div key={level} className="flex flex-col gap-1.5">
                     <i className="block rounded-t bg-gradient-to-b from-pitch-500 to-pitch-500/35" style={{ height: STEP_HEIGHTS[level - 1] }} />
                     <span className="text-[13px] font-semibold">{t(`levels.${level}`)}</span>

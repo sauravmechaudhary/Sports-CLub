@@ -34,7 +34,7 @@ Always `{ "error": "<code>" }` with a 4xx/5xx status. The frontend translates th
 
 There is only one sport (longsword), so sessions have no sport field.
 
-**Levels:** `1` Beginner, `2` Intermediate, `3` Advanced, `4` Master.
+**Levels:** `1` Beginner, `2` Intermediate, `3` Advanced. Level `3` is the highest.
 
 **User**
 ```json
@@ -104,7 +104,7 @@ New session rule: instructor's `maxLevel` ≥ session level (`instructor_cant_te
 | PATCH | `/level-requests/:id/approve` | admin | – | LevelRequest (`verified` → `approved`) **and set the member's level to `toLevel`** |
 | PATCH | `/level-requests/:id/reject` | admin | – | LevelRequest (`verified` → `rejected`) |
 
-New request rules: member not already level 4 (`max_level`), no other `pending`/`verified` request (`open_request_exists`), instructor's `maxLevel` ≥ member level + 1 (`instructor_cant_teach`). `fromLevel` = current level, `toLevel` = current + 1.
+New request rules: member not already level 3 (`max_level`), no other `pending`/`verified` request (`open_request_exists`), instructor's `maxLevel` ≥ member level + 1 (`instructor_cant_teach`). `fromLevel` = current level, `toLevel` = current + 1.
 
 ### General
 | Method | Route | Who | Body | Returns |
@@ -127,7 +127,7 @@ New request rules: member not already level 4 (`max_level`), no other `pending`/
 ```json
 { "activeMembers": 10, "outMembers": 2, "instructors": 4, "pendingLevelUps": 1,
   "byLevel": [ { "level": 1, "sessions": 36, "signups": 210 }, { "level": 2, "sessions": 18, "signups": 120 },
-               { "level": 3, "sessions": 18, "signups": 60 },  { "level": 4, "sessions": 18, "signups": 20 } ],
+               { "level": 3, "sessions": 18, "signups": 60 } ],
   "attendance": { "pastSignups": 140, "attended": 118 } }
 ```
 `pendingLevelUps` = requests with status `verified`. `attendance` counts only sessions before today.

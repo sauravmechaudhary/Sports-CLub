@@ -4,7 +4,7 @@ Website for a longsword club. Members sign up for trainings, instructors mark at
 
 **Stack:** React + Vite + Tailwind + react-i18next · Firebase Authentication · Recharts
 
-Levels: **Beginner → Intermediate → Advanced → Master**. A member asks an instructor to verify them, then the admin approves and the level goes up.
+Levels: **Beginner → Intermediate → Advanced** (3 levels, set in `src/lib/levels.js`). A member asks an instructor to verify them, then the admin approves and the level goes up.
 
 ---
 
@@ -28,7 +28,7 @@ No backend is needed yet: the site uses a **fake backend** (`src/mock/mockApi.js
 | Who | Role |
 |---|---|
 | Aino Virtanen | Admin |
-| Mikko Laine | Instructor, teaches up to Master |
+| Mikko Laine | Instructor, teaches up to Advanced |
 | Elina Mäkelä | Instructor, teaches up to Intermediate |
 | Leo Hämäläinen | Member, Intermediate |
 | Emma Koskinen | Member, Beginner, has a level-up request waiting for Mikko |

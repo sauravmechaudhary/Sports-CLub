@@ -5,9 +5,10 @@
 //
 // When the real backend is ready: set VITE_USE_MOCK=false in client/.env. Nothing else changes.
 import { iso, todayISO } from '../lib/dates.js';
+import { LEVELS, MAX_LEVEL } from '../lib/levels.js';
 
-const KEY = 'sportsclub-mock-db';
-const LEVELS = [1, 2, 3, 4];
+// v2: levels went from 4 to 3. A new key makes old saved demo data (with level 4) start over.
+const KEY = 'sportsclub-mock-db-v2';
 
 // ---------- helpers ----------
 function fail(code) {
@@ -38,15 +39,15 @@ export function resetMockData() {
 function seed() {
   const users = [
     { id: 1, role: 'admin', name: 'Aino Virtanen', email: 'admin@sportsclub.fi', level: 1, maxLevel: null, status: 'active', createdAt: '2023-01-10T10:00:00Z' },
-    { id: 2, role: 'instructor', name: 'Mikko Laine', email: 'mikko@sportsclub.fi', level: 4, maxLevel: 4, status: 'active', createdAt: '2023-02-01T10:00:00Z' },
+    { id: 2, role: 'instructor', name: 'Mikko Laine', email: 'mikko@sportsclub.fi', level: 3, maxLevel: 3, status: 'active', createdAt: '2023-02-01T10:00:00Z' },
     { id: 3, role: 'instructor', name: 'Sanna Korhonen', email: 'sanna@sportsclub.fi', level: 3, maxLevel: 3, status: 'active', createdAt: '2023-08-15T10:00:00Z' },
-    { id: 4, role: 'instructor', name: 'Juho Nieminen', email: 'juho@sportsclub.fi', level: 4, maxLevel: 4, status: 'active', createdAt: '2024-01-09T10:00:00Z' },
+    { id: 4, role: 'instructor', name: 'Juho Nieminen', email: 'juho@sportsclub.fi', level: 3, maxLevel: 3, status: 'active', createdAt: '2024-01-09T10:00:00Z' },
     { id: 5, role: 'instructor', name: 'Elina Mäkelä', email: 'elina@sportsclub.fi', level: 2, maxLevel: 2, status: 'active', createdAt: '2025-03-03T10:00:00Z' },
   ];
   [
     ['Leo Hämäläinen', 'member', 2, 'active', '2024-09-02'], ['Emma Koskinen', 'emma', 1, 'active', '2026-08-20'],
     ['Oskari Heikkinen', 'oskari', 3, 'active', '2023-05-11'], ['Venla Järvinen', 'venla', 1, 'active', '2026-09-14'],
-    ['Niklas Salo', 'niklas', 2, 'out', '2024-02-19'], ['Iida Lehtonen', 'iida', 4, 'active', '2022-10-01'],
+    ['Niklas Salo', 'niklas', 2, 'out', '2024-02-19'], ['Iida Lehtonen', 'iida', 3, 'active', '2022-10-01'],
     ['Matias Ahonen', 'matias', 1, 'active', '2026-10-05'], ['Sofia Rantanen', 'sofia', 2, 'active', '2025-01-27'],
     ['Eetu Laaksonen', 'eetu', 3, 'active', '2024-04-30'], ['Ronja Peltola', 'ronja', 1, 'active', '2026-07-08'],
     ['Aleksi Mattila', 'aleksi', 2, 'active', '2025-06-12'], ['Helmi Saarinen', 'helmi', 1, 'out', '2026-09-30'],
@@ -58,10 +59,10 @@ function seed() {
   const plan = {
     1: [['17:30', '19:00', 1, 2, 16], ['19:00', '20:30', 2, 5, 14]],
     2: [['18:00', '19:30', 3, 3, 12]],
-    3: [['17:30', '19:00', 1, 5, 16], ['19:00', '20:30', 4, 2, 8]],
+    3: [['17:30', '19:00', 1, 5, 16], ['19:00', '20:30', 3, 2, 8]],
     4: [['18:00', '19:30', 2, 4, 14]],
     6: [['10:00', '11:30', 1, 3, 16], ['12:00', '14:00', 3, 4, 12]],
-    0: [['11:00', '13:00', 4, 4, 8]],
+    0: [['11:00', '13:00', 3, 4, 8]],
   };
 
   let r = 11;
@@ -241,7 +242,7 @@ function handle(db, method, p, q, body, email, autoCreate) {
     }
     case 'POST /level-requests': {
       needRole('member');
-      if (me.level >= 4) fail('max_level');
+      if (me.level >= MAX_LEVEL) fail('max_level');
       if (db.levelRequests.some((r) => r.memberId === me.id && ['pending', 'verified'].includes(r.status))) fail('open_request_exists');
       const instructor = db.users.find((u) => u.id === Number(body.instructorId) && u.role === 'instructor');
       if (!instructor || (instructor.maxLevel ?? 0) < me.level + 1) fail('instructor_cant_teach');

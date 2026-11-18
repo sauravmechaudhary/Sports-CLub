@@ -10,23 +10,23 @@ export const CLUB = {
   phone: '+358 40 123 4567',
 };
 
-// Weekly timetable. day: 1 = Monday ... 6 = Saturday, 0 = Sunday. level: 1 Beginner ... 4 Master
+// Weekly timetable. day: 1 = Monday ... 6 = Saturday, 0 = Sunday. level: 1 Beginner, 2 Intermediate, 3 Advanced
 export const WEEKLY_SCHEDULE = [
   { day: 1, start: '17:30', end: '19:00', level: 1, instructor: 'Mikko Laine' },
   { day: 1, start: '19:00', end: '20:30', level: 2, instructor: 'Elina Mäkelä' },
   { day: 2, start: '18:00', end: '19:30', level: 3, instructor: 'Sanna Korhonen' },
   { day: 3, start: '17:30', end: '19:00', level: 1, instructor: 'Elina Mäkelä' },
-  { day: 3, start: '19:00', end: '20:30', level: 4, instructor: 'Mikko Laine' },
+  { day: 3, start: '19:00', end: '20:30', level: 3, instructor: 'Mikko Laine' },
   { day: 6, start: '10:00', end: '11:30', level: 1, instructor: 'Sanna Korhonen' },
 ];
 
-// maxLevel = highest level the instructor teaches// What the club teaches. The names shown on the site are in the language files under "public.disciplines".
+// What the club teaches. The names shown on the site are in the language files under "public.disciplines".
 export const DISCIPLINES = ['longsword', 'sidesword', 'rapier', 'saber', 'messer', 'gekiken', 'wrestling'];
 
 // maxLevel = highest level the instructor teaches
 export const INSTRUCTORS = [
-  { name: 'Mikko Laine', maxLevel: 4 },
-  { name: 'Juho Nieminen', maxLevel: 4 },
+  { name: 'Mikko Laine', maxLevel: 3 },
+  { name: 'Juho Nieminen', maxLevel: 3 },
   { name: 'Sanna Korhonen', maxLevel: 3 },
   { name: 'Elina Mäkelä', maxLevel: 2 },
 ];

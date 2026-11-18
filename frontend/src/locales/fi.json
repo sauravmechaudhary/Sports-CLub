@@ -18,8 +18,7 @@
   "levels": {
     "1": "Aloittelija",
     "2": "Keskitaso",
-    "3": "Edistynyt",
-    "4": "Mestari"
+    "3": "Edistynyt"
   },
   "status": {
     "pending": "Odottaa ohjaajaa",
@@ -65,7 +64,7 @@
     "showAll": "Näytä kaikki demohenkilöt ({{count}})",
     "showFewer": "Näytä vähemmän",
     "eyebrow": "Pitkämiekkaseura · Perustettu 2022 · Helsinki",
-    "levelsTitle": "Neljä tasoa",
+    "levelsTitle": "Kolme tasoa",
     "levelsNote": "Ohjaaja vahvistaa jokaisen askeleen, ylläpitäjä nostaa tasoasi.",
     "orContinue": "tai jatka",
     "newHere": "Uusi seurassa?",
@@ -146,7 +145,7 @@
     "sent": "Pyyntö lähetetty: {{name}}.",
     "withdraw": "Peru pyyntö",
     "withdrawn": "Pyyntö peruttu.",
-    "atMaster": "Olet Mestari-tasolla, seuran korkeimmalla tasolla.",
+    "atTop": "Olet Edistynyt-tasolla, seuran korkeimmalla tasolla.",
     "history": "Aiemmat pyynnöt",
     "noInstructor": "Kukaan ohjaaja ei vielä ohjaa tasoa {{level}}. Ota yhteyttä ylläpitoon.",
     "asked": "Pyydetty: {{name}}",
@@ -281,14 +280,13 @@
       "about": "Pitkämiekkaseura Helsingissä vuodesta {{year}}."
     },
     "teachesUpTo": "Ohjaa tasolle {{level}} asti",
-    "levelsKicker": "Neljä tasoa",
+    "levelsKicker": "Kolme tasoa",
     "instructorsKicker": "Ohjaajat",
     "faqKicker": "Kysymykset",
     "levelText": {
       "1": "Asennot, jalkatyö ja perusleikkaukset. Kokemusta ei tarvita.",
       "2": "Pariharjoitukset, ajoitus ja etäisyys.",
-      "3": "Vapaa ottelu täysissä suojavarusteissa.",
-      "4": "Kilpailutaso. Auttaa uudempia miekkailijoita."
+      "3": "Vapaa ottelu täysissä suojavarusteissa."
     },
     "faq": {
       "sword": {
@@ -307,11 +305,11 @@
     "home": {
       "kicker": "Pitkämiekkaseura · Helsinki",
       "title": "Opi pitkämiekkaa seurassa, joka kasvaa kanssasi",
-      "lead": "Varaa treenit verkossa, näe ketkä ovat salilla ja etene aloittelijasta mestariksi ohjaajasi kanssa.",
+      "lead": "Varaa treenit verkossa, näe ketkä ovat salilla ja etene aloittelijasta edistyneeksi ohjaajasi kanssa.",
       "nextBeginner": "Seuraava aloittelijoiden treeni",
       "withInstructor": "ohjaajana {{name}}",
       "howKicker": "Näin se toimii",
-      "howTitle": "Ensimmäisestä treenistä mestariksi",
+      "howTitle": "Ensimmäisestä treenistä edistyneeksi",
       "howText": "Kaikki hoituu tällä sivustolla: ei paperilistoja, ei ryhmächattejä.",
       "step1": "Luo tili",
       "step1Text": "Rekisteröidy Googlella, Facebookilla, Applella tai sähköpostilla. Aloitat aloittelijatasolta.",
@@ -349,11 +347,11 @@
         },
         "steps": {
           "title": "Askel kerrallaan",
-          "text": "Neljä selkeää tasoa. Nouset tasolla, kun ohjaaja näkee sinun olevan valmis."
+          "text": "Kolme selkeää tasoa. Nouset tasolla, kun ohjaaja näkee sinun olevan valmis."
         }
       },
       "levelsKicker": "Näin etenet",
-      "levelsTitle": "Neljä tasoa",
+      "levelsTitle": "Kolme tasoa",
       "levelsText": "Ohjaaja vahvistaa taitosi, minkä jälkeen ylläpitäjä nostaa tasoasi yhdellä.",
       "instructorsTitle": "Tutustu ohjaajiin",
       "faqTitle": "Hyvä tietää",

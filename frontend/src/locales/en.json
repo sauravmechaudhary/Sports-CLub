@@ -18,8 +18,7 @@
   "levels": {
     "1": "Beginner",
     "2": "Intermediate",
-    "3": "Advanced",
-    "4": "Master"
+    "3": "Advanced"
   },
   "status": {
     "pending": "Waiting for instructor",
@@ -65,7 +64,7 @@
     "showAll": "Show all demo people ({{count}})",
     "showFewer": "Show fewer",
     "eyebrow": "Longsword club · Est. 2022 · Helsinki",
-    "levelsTitle": "Four levels",
+    "levelsTitle": "Three levels",
     "levelsNote": "An instructor verifies each step, the admin moves you up.",
     "orContinue": "or continue with",
     "newHere": "New to the club?",
@@ -146,7 +145,7 @@
     "sent": "Request sent to {{name}}.",
     "withdraw": "Withdraw request",
     "withdrawn": "Request withdrawn.",
-    "atMaster": "You are at Master level, the highest level in the club.",
+    "atTop": "You are at Advanced level, the highest level in the club.",
     "history": "Earlier requests",
     "noInstructor": "No instructor teaches {{level}} yet. Contact the admin.",
     "asked": "Asked {{name}}",
@@ -282,14 +281,13 @@
       "about": "Longsword club in Helsinki since {{year}}."
     },
     "teachesUpTo": "Teaches up to {{level}}",
-    "levelsKicker": "Four levels",
+    "levelsKicker": "Three levels",
     "instructorsKicker": "Instructors",
     "faqKicker": "Questions",
     "levelText": {
       "1": "Guards, footwork and the basic cuts. No experience needed.",
       "2": "Partner drills, timing and distance.",
-      "3": "Free sparring in full protective gear.",
-      "4": "Tournament level. Helps guide newer fencers."
+      "3": "Free sparring in full protective gear."
     },
     "faq": {
       "sword": {
@@ -308,11 +306,11 @@
     "home": {
       "kicker": "Longsword club · Helsinki",
       "title": "Learn the longsword with a club that grows with you",
-      "lead": "Book trainings online, see who is on the floor, and move up from Beginner to Master with your instructor.",
+      "lead": "Book trainings online, see who is on the floor, and move up from Beginner to Advanced with your instructor.",
       "nextBeginner": "Next Beginner training",
       "withInstructor": "with {{name}}",
       "howKicker": "How it works",
-      "howTitle": "From first class to Master",
+      "howTitle": "From first class to Advanced",
       "howText": "Everything happens on this site: no paper lists, no group chats.",
       "step1": "Create an account",
       "step1Text": "Sign up with Google, Facebook, Apple or email. You start at Beginner level.",
@@ -350,11 +348,11 @@
         },
         "steps": {
           "title": "Step by step",
-          "text": "Four clear levels. You move up when an instructor sees you are ready."
+          "text": "Three clear levels. You move up when an instructor sees you are ready."
         }
       },
       "levelsKicker": "How you progress",
-      "levelsTitle": "Four levels",
+      "levelsTitle": "Three levels",
       "levelsText": "An instructor verifies your skills, then the admin moves you up one level.",
       "instructorsTitle": "Meet the instructors",
       "faqTitle": "Good to know",

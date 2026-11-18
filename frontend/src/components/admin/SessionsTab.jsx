@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api.js';
+import { LEVELS } from '../../lib/levels.js';
 import { addDays, todayISO } from '../../lib/dates.js';
 import SessionCard from '../SessionCard.jsx';
 
@@ -45,7 +46,7 @@ export default function SessionsTab({ feedback }) {
             <label className="field">{t('common.capacity')}<input className="input" type="number" min="1" max="60" name="capacity" value={form.capacity} onChange={update} /></label>
             <label className="field">{t('common.level')}
               <select className="input" name="level" value={form.level} onChange={update}>
-                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
+                {LEVELS.map((n) => <option key={n} value={n}>{n}. {t(`levels.${n}`)}</option>)}
               </select>
             </label>
             <label className="field">{t('common.instructor')}

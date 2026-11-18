@@ -9,6 +9,7 @@ import { formatDate, iso } from '../lib/dates.js';
 import Alert from '../components/Alert.jsx';
 import LevelBadge, { LevelMeter } from '../components/LevelBadge.jsx';
 import StatusPill from '../components/StatusPill.jsx';
+import { MAX_LEVEL } from '../lib/levels.js';
 
 export default function Account() {
   const { t } = useTranslation();
@@ -129,9 +130,9 @@ function LevelUp({ feedback }) {
       <p className="text-gray-500">{t('account.levelupLead')}</p>
       <LevelMeter level={user.level} />
 
-      {user.level >= 4 && <p>{t('account.atMaster')}</p>}
+      {user.level >= MAX_LEVEL && <p>{t('account.atTop')}</p>}
 
-      {user.level < 4 && open && (
+      {user.level < MAX_LEVEL && open && (
         <div className="flex flex-col gap-2.5 rounded-lg border border-line bg-field p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <b>{t(`levels.${open.fromLevel}`)} → {t(`levels.${open.toLevel}`)}</b>
@@ -150,7 +151,7 @@ function LevelUp({ feedback }) {
         </div>
       )}
 
-      {user.level < 4 && !open && (canVerify.length ? (
+      {user.level < MAX_LEVEL && !open && (canVerify.length ? (
         <form onSubmit={send} className="flex flex-col gap-3">
           <div className="field">{t('account.toLevel')}<LevelBadge level={nextLevel} /></div>
           <label className="field">{t('account.pickInstructor')}

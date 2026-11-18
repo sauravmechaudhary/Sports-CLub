@@ -10,6 +10,7 @@ import Alert from '../components/Alert.jsx';
 import SessionCard from '../components/SessionCard.jsx';
 import { LevelMeter } from '../components/LevelBadge.jsx';
 import StatusPill from '../components/StatusPill.jsx';
+import { MAX_LEVEL } from '../lib/levels.js';
 import StatCards from '../components/StatCards.jsx';
 
 export default function Home() {
@@ -79,12 +80,12 @@ function MemberHome({ user, sessions, requests, onChange }) {
           <span className="label">{t('home.yourLevel')}</span>
           <h2 className="h2">{t(`levels.${user.level}`)}</h2>
           <LevelMeter level={user.level} />
-          {user.level < 4 ? (
+          {user.level < MAX_LEVEL ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               {openRequest ? <StatusPill status={openRequest.status} /> : <span className="text-gray-500">{t('home.levelupCta')}</span>}
               <Link to="/account" className="btn-ghost btn-sm">{t('home.levelupGo')}</Link>
             </div>
-          ) : <p className="text-gray-500">{t('account.atMaster')}</p>}
+          ) : <p className="text-gray-500">{t('account.atTop')}</p>}
         </section>
         <section className="card">
           <h2 className="h2">{t('home.openForYou')}</h2>
