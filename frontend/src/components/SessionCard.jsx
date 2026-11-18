@@ -47,7 +47,7 @@ export default function SessionCard({ session: s, showDate = false, showMembers 
   let action = null;
   if (user.role === 'member') {
     if (isPast) action = <span className="pill bg-gray-200 text-gray-600">{t('calendar.past')}</span>;
-    else if (signedUp) action = <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={leave}>{t('calendar.leave')}</button>;
+    else if (signedUp) action = <button type="button" className="btn btn-sm" disabled={busy} onClick={leave}>{t('calendar.leave')}</button>;
     else if (user.level < s.level) action = <span className="pill bg-gray-200 text-gray-600">{t('calendar.needsLevel', { level: t(`levels.${s.level}`) })}</span>;
     else if (full) action = <span className="pill bg-red-100 text-red-700">{t('calendar.full')}</span>;
     else action = <button type="button" className="btn btn-sm" disabled={busy} onClick={join}>{t('calendar.join')}</button>;
