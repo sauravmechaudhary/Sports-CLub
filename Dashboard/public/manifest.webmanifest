@@ -1,6 +1,6 @@
 {
-  "name": "EHMS Members",
-  "short_name": "EHMS",
+  "name": "Sports Club Dashboard",
+  "short_name": "Sports Club",
   "description": "Member portal of Espoon Historiallisen Miekkailun Seura ry",
   "lang": "en",
   "start_url": "/calendar",

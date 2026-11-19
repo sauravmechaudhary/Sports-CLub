@@ -77,16 +77,19 @@ export function AppNav({ role, name }) {
     <>
       {/* Phones: top bar with the app name, language and log out */}
       <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-4 py-2 md:hidden">
-        <span className="text-lg font-bold text-brand-800">{t("appName")}</span>
-        <div className="flex items-center gap-1">
+        <span className="min-w-0 text-base font-bold leading-tight text-brand-800">
+          {t("appName")}
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
           <LanguageSwitcher />
-          <LogoutButton label={t("logout")} />
+          {/* Icon only, so the app name has room on narrow phones. */}
+          <LogoutButton label={t("logout")} iconOnly />
         </div>
       </header>
 
       {/* Desktop: sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-dvh">
-        <div className="px-6 py-5 text-xl font-bold text-brand-800">
+        <div className="px-6 py-5 text-xl font-bold leading-tight text-brand-800">
           {t("appName")}
         </div>
         <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-3">
@@ -154,17 +157,23 @@ export function AppNav({ role, name }) {
   );
 }
 
-function LogoutButton({ label }) {
+/** iconOnly: shows just the icon; the label stays available to screen readers and as a tooltip. */
+function LogoutButton({ label, iconOnly = false }) {
   const { logout } = useAuth();
 
   return (
     <button
       type="button"
       onClick={() => logout()}
-      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      className={cx(
+        "flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-neutral-700 hover:bg-neutral-100",
+        iconOnly ? "min-w-11 justify-center" : "px-3",
+      )}
     >
       <LogOut aria-hidden className="size-5" />
-      {label}
+      {!iconOnly && label}
     </button>
   );
 }

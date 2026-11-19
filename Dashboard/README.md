@@ -1,4 +1,4 @@
-# EHMS Members – frontend
+# Sports Club Dashboard
 
 Member portal for **Espoon Historiallisen Miekkailun Seura ry (EHMS)**, a historical European
 martial arts club in Helsinki. This folder is the frontend only: a React single-page app that

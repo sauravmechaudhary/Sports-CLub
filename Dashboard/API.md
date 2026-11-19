@@ -1,4 +1,4 @@
-# EHMS Members – API contract
+# Sports Club Dashboard – API contract
 
 This is the REST API the frontend expects. A backend that implements it can replace the
 built-in mock (set `VITE_USE_MOCK=false` and `VITE_API_URL` in `.env`).
