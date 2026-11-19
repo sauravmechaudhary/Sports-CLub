@@ -1,6 +1,6 @@
 {
   "Metadata": {
-    "title": "EHMS Members",
+    "title": "Sports Club Dashboard",
     "description": "Member portal of Espoon Historiallisen Miekkailun Seura ry"
   },
   "Common": {
@@ -56,7 +56,7 @@
     "7": "Sun"
   },
   "Nav": {
-    "appName": "EHMS",
+    "appName": "Sports Club Dashboard",
     "main": "Main navigation",
     "skipToContent": "Skip to content",
     "signedInAs": "Signed in as {name}",
@@ -106,7 +106,7 @@
       "password": "Password",
       "submit": "Log in",
       "forgot": "Forgot your password?",
-      "noAccount": "New to EHMS?",
+      "noAccount": "New here?",
       "signUpLink": "Create an account",
       "invalid": "Wrong email or password.",
       "pending": "Your account is waiting for approval by an admin. You'll get an email when it's approved.",

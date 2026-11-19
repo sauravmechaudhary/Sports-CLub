@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "use-intl";
 
-/** Sets the browser tab title: "Calendar · EHMS Members" (in the current language). */
+/** Sets the browser tab title: "Calendar · Sports Club Dashboard" (in the current language). */
 export function usePageTitle(title) {
   const appName = useTranslations("Metadata")("title");
   useEffect(() => {

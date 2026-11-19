@@ -273,7 +273,7 @@ route("POST", "/auth/signup", "public", ({ db, body }) => {
   )) {
     sendMail(
       admin.email,
-      "New EHMS sign-up waiting for approval",
+      "New Sports Club Dashboard sign-up waiting for approval",
       `${fullName(user)} (${user.email}) has signed up.\n${window.location.origin}/admin/people?status=PENDING`,
     );
   }
@@ -290,7 +290,7 @@ route("POST", "/auth/forgot-password", "public", ({ db, body }) => {
     const link = createPasswordLink(db, user.id, RESET_LINK_MINUTES);
     sendMail(
       user.email,
-      "Reset your EHMS password",
+      "Reset your Sports Club Dashboard password",
       `Hi ${user.firstName},\n\n${link}`,
     );
   }
@@ -714,7 +714,7 @@ route("POST", "/admin/people", ["ADMIN"], ({ db, viewer, body }) => {
   const link = createPasswordLink(db, person.id, INVITE_LINK_MINUTES);
   sendMail(
     person.email,
-    "Your EHMS account",
+    "Your Sports Club Dashboard account",
     `Hi ${person.firstName},\n\nChoose your password: ${link}`,
   );
   return created({ id: person.id });
@@ -790,7 +790,7 @@ function statusRoute(path, allowedFrom, to, action, after) {
 statusRoute("approve", ["PENDING"], "ACTIVE", "user.approve", (person) =>
   sendMail(
     person.email,
-    "Your EHMS account has been approved",
+    "Your Sports Club Dashboard account has been approved",
     `Hi ${person.firstName}, you can now log in.`,
   ),
 );
@@ -842,7 +842,7 @@ route(
     const link = createPasswordLink(db, person.id, INVITE_LINK_MINUTES);
     sendMail(
       person.email,
-      "Set your EHMS password",
+      "Set your Sports Club Dashboard password",
       `Hi ${person.firstName},\n\n${link}`,
     );
     audit(db, viewer, "user.sendPasswordLink", "User", person.id);

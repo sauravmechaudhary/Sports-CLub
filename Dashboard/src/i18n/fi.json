@@ -1,6 +1,6 @@
 {
   "Metadata": {
-    "title": "EHMS-jäsenpalvelu",
+    "title": "Sports Club Dashboard",
     "description": "Espoon Historiallisen Miekkailun Seura ry:n jäsenpalvelu"
   },
   "Common": {
@@ -56,7 +56,7 @@
     "7": "Su"
   },
   "Nav": {
-    "appName": "EHMS",
+    "appName": "Sports Club Dashboard",
     "main": "Päävalikko",
     "skipToContent": "Siirry sisältöön",
     "signedInAs": "Kirjautuneena: {name}",
@@ -106,7 +106,7 @@
       "password": "Salasana",
       "submit": "Kirjaudu",
       "forgot": "Unohditko salasanasi?",
-      "noAccount": "Uusi EHMS:ssä?",
+      "noAccount": "Uusi käyttäjä?",
       "signUpLink": "Luo tili",
       "invalid": "Väärä sähköposti tai salasana.",
       "pending": "Tilisi odottaa ylläpitäjän hyväksyntää. Saat sähköpostia, kun tili on hyväksytty.",
