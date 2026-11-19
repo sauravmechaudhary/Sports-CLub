@@ -277,7 +277,7 @@
       "gekiken": "Gekiken",
       "wrestling": "Historical wrestling"
     },
-        "footer": {
+    "footer": {
       "about": "Longsword club in Helsinki since {{year}}."
     },
     "teachesUpTo": "Teaches up to {{level}}",
@@ -367,5 +367,9 @@
     },
     "menu": "Menu",
     "close": "Close"
+  },
+  "dashboard": {
+    "hi": "Hi, {{name}}",
+    "comingSoon": "You are logged in. The dashboard is coming here soon."
   }
 }

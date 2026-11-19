@@ -8,7 +8,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
 import LanguageSwitch from '../LanguageSwitch.jsx';
-import { Logo } from '../Navbar.jsx';
+import { Logo } from '../Logo.jsx';
 import { CLUB } from '../../data/clubInfo.js';
 import AuthPopup, { useAuthLink } from './AuthPopup.jsx';
 

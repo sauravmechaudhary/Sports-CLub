@@ -276,7 +276,8 @@
       "messer": "Messer",
       "gekiken": "Gekiken",
       "wrestling": "Historiallinen paini"
-    },    "footer": {
+    },
+    "footer": {
       "about": "Pitkämiekkaseura Helsingissä vuodesta {{year}}."
     },
     "teachesUpTo": "Ohjaa tasolle {{level}} asti",
@@ -366,5 +367,9 @@
     },
     "menu": "Valikko",
     "close": "Sulje"
+  },
+  "dashboard": {
+    "hi": "Hei, {{name}}",
+    "comingSoon": "Olet kirjautunut sisään. Hallintapaneeli tulee tähän pian."
   }
 }
