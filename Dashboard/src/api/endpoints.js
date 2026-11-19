@@ -153,6 +153,16 @@ export const sessionsApi = {
     request("PATCH", `/admin/sessions/${id}`, { body: values }),
   cancel: (id) => request("POST", `/admin/sessions/${id}/cancel`),
   restore: (id) => request("POST", `/admin/sessions/${id}/restore`),
+  /** Weekly times + sessions on the chosen weekdays for one group. → { created, skipped } */
+  bulkAdd: (values) =>
+    request("POST", "/admin/sessions/bulk-add", {
+      body: { ...values, weekdays: values.weekdays.map(Number) },
+    }),
+  /** Delete or cancel every session on the chosen weekdays. dryRun only counts. → { sessions, rules } */
+  bulkRemove: (values, { dryRun = false } = {}) =>
+    request("POST", "/admin/sessions/bulk-remove", {
+      body: { ...values, weekdays: values.weekdays.map(Number), dryRun },
+    }),
 };
 
 // ---- Export and audit log (admins) ----

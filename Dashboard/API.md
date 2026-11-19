@@ -291,6 +291,8 @@ All endpoints: `ADMIN` only.
 | PATCH  | `/admin/sessions/:id`         | edit (below) | 204                                           |
 | POST   | `/admin/sessions/:id/cancel`  | –            | 204                                           |
 | POST   | `/admin/sessions/:id/restore` | –            | 204                                           |
+| POST   | `/admin/sessions/bulk-add`    | (below)      | `{ created, skipped }`                        |
+| POST   | `/admin/sessions/bulk-remove` | (below)      | `{ sessions, rules }`                         |
 
 - **List query**: `from`, `to` (Helsinki dates, inclusive; default today and today + 27
   days), `groupId`, `status`, `page` (25 per page). Items: `{ id, startsAt, endsAt, status, classGroup: NameRef, instructor: PersonRef|null }`.
@@ -299,6 +301,29 @@ All endpoints: `ADMIN` only.
 - **Edit** body: `{ date, startTime, endTime, instructorId|null, note|null }` in Helsinki time.
   Setting another instructor makes them a substitute; they must be an `ACTIVE` `INSTRUCTOR`
   (else 422 `notAnInstructor`). Unknown session → 404 `sessionNotFound`.
+
+### By weekday (admin calendar)
+
+These change every session on some weekdays at once, e.g. "remove all Monday sessions"
+or "add Wednesday sessions for the autumn". Weekdays are numbers, 1 = Monday … 7 = Sunday,
+and a session's weekday is that of its start in Helsinki time.
+
+- **Bulk add** body: `{ classGroupId, weekdays: number[], startTime, endTime, from, to, instructorId|null }`
+  (`from`–`to` inclusive, at most 366 days). For each weekday it adds a weekly rule to the
+  group (valid `from`–`to`; an identical rule is reused instead of copied) and creates a
+  session on every matching date. Dates where the group already has a session at an
+  overlapping time are skipped and counted in `skipped`, so sending it twice creates
+  nothing new. The instructor must teach the group (else 422 `notGroupInstructor`).
+  Audit action `session.bulkAdd` on the `ClassGroup`.
+- **Bulk remove** body: `{ weekdays: number[], classGroupId|null, from, to|null, mode: "delete"|"cancel", endSchedule: boolean, dryRun?: boolean }`.
+  Matches the sessions on those weekdays from `from` to `to` (`to: null` = every later
+  session), in one group or (`classGroupId: null`) all groups. `delete` removes them,
+  `cancel` sets `SCHEDULED` ones to `CANCELLED`. With `endSchedule` the dates `from`–`to`
+  are also taken out of the weekly rules on those weekdays (a rule is shortened, split in
+  two around the gap, or deleted), so generating sessions again won't recreate them.
+  The response counts the matched sessions and weekly rules. With `dryRun: true` nothing
+  changes; the frontend uses it to ask the admin to confirm the numbers first.
+  Audit action `session.bulkRemove`.
 
 ## Export (admins)
 

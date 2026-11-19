@@ -5,11 +5,12 @@ import "@fullcalendar/react/themes/classic/palette.css";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import listPlugin from "@fullcalendar/react/list";
+import fiLocale from "@fullcalendar/react/locales/fi";
 import classicTheme from "@fullcalendar/react/themes/classic";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { calendarApi } from "@/api/endpoints";
 import { SelectField } from "@/components/form/fields";
@@ -19,12 +20,16 @@ import { cx } from "@/lib/cx";
 import { CLUB_TIME_ZONE } from "@/lib/time";
 
 import { EventDetailsDialog } from "./EventDetailsDialog";
+import { WeekdayBulkDialog } from "./WeekdayBulkDialog";
 
 const VIEWS = [
   { type: "dayGridMonth", label: "month" },
   { type: "timeGridWeek", label: "week" },
   { type: "listWeek", label: "list" },
 ];
+
+// FullCalendar has English built in; other UI languages need their locale registered.
+const CALENDAR_LOCALES = [fiLocale];
 
 const MOBILE_QUERY = "(max-width: 767px)";
 
@@ -42,8 +47,8 @@ function useIsMobile() {
 }
 
 /**
- * filterOptions: { disciplines, levels, instructors } as [{ value, label }] (admins),
- * or null for everyone else.
+ * filterOptions: { disciplines, levels, instructors } as [{ value, label }] and the
+ * class `groups` (admins), or null for everyone else.
  */
 export function CalendarView(props) {
   const isMobile = useIsMobile();
@@ -55,7 +60,14 @@ export function CalendarView(props) {
 
 function Calendar({ isAdmin, filterOptions, initialView }) {
   const t = useTranslations("Calendar");
+  const tDay = useTranslations("Weekdays");
+  const locale = useLocale();
   const calendarRef = useRef(null);
+  // The "add or remove by weekday" dialog: null when closed. A new key resets its forms.
+  const [bulk, setBulk] = useState(null);
+  const openBulk = (weekday) =>
+    setBulk({ key: Date.now(), weekday: weekday ?? null });
+  const canBulkEdit = isAdmin && Boolean(filterOptions?.groups);
   // The current view and its title ("November 2026"), updated by FullCalendar's datesSet.
   const [visible, setVisible] = useState({ type: initialView, title: "" });
   const calendar = () => calendarRef.current?.getApi();
@@ -103,6 +115,26 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
     setVisible({ type: info.view.type, title: info.view.title });
   }
 
+  // For admins, each weekday name above the month and week grids is a button that opens
+  // the dialog with that weekday ticked. FullCalendar's dow is 0 = Sunday … 6 = Saturday.
+  function renderDayHeader(info) {
+    if (info.inPopover) return info.text;
+    const weekday = String(info.dow === 0 ? 7 : info.dow);
+    return (
+      <button
+        type="button"
+        className="ehms-day-header-button"
+        onClick={() => openBulk(weekday)}
+      >
+        {info.text}
+        <span className="sr-only">
+          {": "}
+          {t("bulk.headerButton", { weekday: tDay(weekday) })}
+        </span>
+      </button>
+    );
+  }
+
   const currentView = visible.type;
 
   return (
@@ -141,6 +173,18 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
             }
           />
         </fieldset>
+      )}
+
+      {canBulkEdit && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4">
+          <p className="max-w-prose text-sm text-neutral-600">
+            {t("bulk.tip")}
+          </p>
+          <Button variant="secondary" onClick={() => openBulk(null)}>
+            <CalendarRange aria-hidden className="size-5" />
+            {t("bulk.open")}
+          </Button>
+        </div>
       )}
 
       {/* Our own toolbar instead of FullCalendar's, so every button is a 44px touch target. */}
@@ -210,11 +254,14 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
           initialView={initialView}
           datesSet={handleDatesSet}
           headerToolbar={false}
+          locales={CALENDAR_LOCALES}
+          locale={locale}
           timeZone={CLUB_TIME_ZONE}
           firstDay={1}
           height="auto"
           events={fetchEvents}
           eventClick={handleEventClick}
+          {...(canBulkEdit ? { dayHeaderContent: renderDayHeader } : {})}
           eventClass={(info) =>
             info.event.extendedProps.status === "CANCELLED"
               ? "is-cancelled"
@@ -262,6 +309,15 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
         isAdmin={isAdmin}
         onClose={() => setSelected(null)}
       />
+
+      {canBulkEdit && (
+        <WeekdayBulkDialog
+          request={bulk}
+          groups={filterOptions.groups}
+          onClose={() => setBulk(null)}
+          onChanged={() => calendar()?.refetchEvents()}
+        />
+      )}
     </div>
   );
 }

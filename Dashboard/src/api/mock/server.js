@@ -7,11 +7,12 @@ import {
   startOfMonth,
   todayInClubTime,
   utcToClubTime,
+  weekdayOf,
 } from "@/lib/time";
 
 import { toCsv, toJson, toXml } from "./export";
 import { getDb, newId, nowIso, saveDb } from "./db";
-import { generateSessions } from "./recurrence";
+import { expandWeeklySlot, generateSessions } from "./recurrence";
 
 /**
  * An in-browser stand-in for the backend, implementing the endpoints in API.md.
@@ -1271,6 +1272,190 @@ for (const [path, status, action] of [
     },
   );
 }
+
+// ---- Changing every session on some weekdays at once (admin calendar) ----
+
+const MAX_BULK_DAYS = 366;
+
+/** Helsinki weekday (1 = Monday … 7 = Sunday) a session takes place on. */
+const sessionWeekday = (session) =>
+  weekdayOf(utcToClubTime(session.startsAt).date);
+
+/** Whether a weekly rule is valid on any date from `from` to `to` (null = no end). */
+const ruleOverlaps = (rule, from, to) =>
+  (rule.validUntil === null || rule.validUntil >= from) &&
+  (to === null || rule.validFrom <= to);
+
+/**
+ * Takes the dates `from`–`to` (to null = every later date) out of a weekly rule: it is
+ * shortened, split in two around the gap, or deleted when nothing is left.
+ */
+function cutRule(db, rule, from, to) {
+  const keepBefore = rule.validFrom < from;
+  const keepAfter =
+    to !== null && (rule.validUntil === null || rule.validUntil > to);
+  if (keepBefore && keepAfter) {
+    const after = { ...rule, id: newId("rul"), validFrom: addDays(to, 1) };
+    db.rules.push(after);
+    // Sessions already created after the gap now belong to the second part, so creating
+    // sessions again still recognises them and makes no duplicates.
+    for (const session of db.sessions) {
+      if (session.recurrenceRuleId === rule.id && session.occurrenceDate > to) {
+        session.recurrenceRuleId = after.id;
+      }
+    }
+    rule.validUntil = addDays(from, -1);
+  } else if (keepBefore) {
+    rule.validUntil = addDays(from, -1);
+  } else if (keepAfter) {
+    rule.validFrom = addDays(to, 1);
+  } else {
+    db.rules = db.rules.filter((r) => r.id !== rule.id);
+  }
+}
+
+/**
+ * Adds weekly times for one class group on the chosen weekdays (valid from–to) and
+ * creates their sessions. Dates where the group already has a session at an overlapping
+ * time are skipped, so sending the same request twice creates nothing new.
+ */
+route("POST", "/admin/sessions/bulk-add", ["ADMIN"], ({ db, viewer, body }) => {
+  const { classGroupId, startTime, endTime, from, to } = body;
+  const weekdays = [...new Set((body.weekdays ?? []).map(Number))];
+  const instructorId = body.instructorId ?? null;
+  const group = byId(db.groups, classGroupId);
+  if (!group) throw fieldError("classGroupId", "required");
+  if (weekdays.length === 0) throw fieldError("weekdays", "weekdayRequired");
+  if (!(endTime > startTime)) throw fieldError("endTime", "endAfterStart");
+  if (!(to >= from)) throw fieldError("to", "dateRange");
+  if ((Date.parse(to) - Date.parse(from)) / 86_400_000 > MAX_BULK_DAYS) {
+    throw fieldError("to", "rangeTooLong");
+  }
+  if (instructorId && !isGroupInstructor(db, group.id, instructorId)) {
+    throw fieldError("instructorId", "notGroupInstructor");
+  }
+
+  let created = 0;
+  let skipped = 0;
+  for (const weekday of weekdays) {
+    const slot = { weekday, startTime, endTime, validFrom: from, validUntil: to };
+    // Reuse an identical rule (e.g. the same form sent twice) instead of adding a copy.
+    let rule = db.rules.find(
+      (r) =>
+        r.classGroupId === group.id &&
+        r.weekday === weekday &&
+        r.startTime === startTime &&
+        r.endTime === endTime &&
+        r.validFrom === from &&
+        r.validUntil === to,
+    );
+    if (!rule) {
+      rule = { id: newId("rul"), classGroupId: group.id, ...slot, instructorId };
+      db.rules.push(rule);
+    }
+    for (const occurrence of expandWeeklySlot(rule, from, to)) {
+      const clash = db.sessions.some(
+        (s) =>
+          s.classGroupId === group.id &&
+          s.startsAt < occurrence.endsAt &&
+          s.endsAt > occurrence.startsAt,
+      );
+      if (clash) {
+        skipped++;
+        continue;
+      }
+      db.sessions.push({
+        id: newId("ses"),
+        classGroupId: group.id,
+        recurrenceRuleId: rule.id,
+        occurrenceDate: occurrence.occurrenceDate,
+        startsAt: occurrence.startsAt,
+        endsAt: occurrence.endsAt,
+        instructorId,
+        status: "SCHEDULED",
+        note: null,
+      });
+      created++;
+    }
+  }
+  audit(db, viewer, "session.bulkAdd", "ClassGroup", group.id, {
+    weekdays,
+    startTime,
+    endTime,
+    from,
+    to,
+    instructorId,
+    created,
+    skipped,
+  });
+  return { created, skipped };
+});
+
+/**
+ * Deletes or cancels every session on the chosen weekdays from `from` to `to` (no `to`
+ * = every later session), for one class group or all of them. With endSchedule those
+ * dates are also taken out of the weekly times on those weekdays, so "Create sessions"
+ * doesn't bring the sessions back. With dryRun nothing changes; only the counts return.
+ */
+route(
+  "POST",
+  "/admin/sessions/bulk-remove",
+  ["ADMIN"],
+  ({ db, viewer, body }) => {
+    const { from, mode } = body;
+    const to = body.to || null;
+    const classGroupId = body.classGroupId || null;
+    const endSchedule = Boolean(body.endSchedule);
+    const weekdays = new Set((body.weekdays ?? []).map(Number));
+    if (weekdays.size === 0) throw fieldError("weekdays", "weekdayRequired");
+    if (mode !== "delete" && mode !== "cancel") {
+      throw fieldError("mode", "required");
+    }
+    if (classGroupId && !byId(db.groups, classGroupId)) {
+      throw fieldError("classGroupId", "invalid");
+    }
+    if (to !== null && to < from) throw fieldError("to", "dateRange");
+
+    const start = clubTimeToUtc(from, "00:00").toISOString();
+    const end = to && clubTimeToUtc(addDays(to, 1), "00:00").toISOString();
+    const inGroup = (row) => !classGroupId || row.classGroupId === classGroupId;
+    const sessions = db.sessions.filter(
+      (s) =>
+        inGroup(s) &&
+        s.startsAt >= start &&
+        (!end || s.startsAt < end) &&
+        weekdays.has(sessionWeekday(s)) &&
+        // Cancelling only changes sessions that aren't cancelled already.
+        (mode === "delete" || s.status === "SCHEDULED"),
+    );
+    const rules = endSchedule
+      ? db.rules.filter(
+          (r) =>
+            inGroup(r) && weekdays.has(r.weekday) && ruleOverlaps(r, from, to),
+        )
+      : [];
+    const counts = { sessions: sessions.length, rules: rules.length };
+    if (body.dryRun) return counts;
+
+    if (mode === "delete") {
+      const ids = new Set(sessions.map((s) => s.id));
+      db.sessions = db.sessions.filter((s) => !ids.has(s.id));
+    } else {
+      for (const session of sessions) session.status = "CANCELLED";
+    }
+    for (const rule of rules) cutRule(db, rule, from, to);
+
+    audit(
+      db,
+      viewer,
+      "session.bulkRemove",
+      classGroupId ? "ClassGroup" : "ClassSession",
+      classGroupId,
+      { weekdays: [...weekdays], from, to, mode, endSchedule, ...counts },
+    );
+    return counts;
+  },
+);
 
 // ======================================================================
 // Export and audit log

@@ -35,6 +35,11 @@ export function weekdayKey(weekday) {
   return String(weekday);
 }
 
+/** ISO weekday (1 = Monday … 7 = Sunday) of a "YYYY-MM-DD" date. */
+export function weekdayOf(date) {
+  return Temporal.PlainDate.from(date).dayOfWeek;
+}
+
 /** Adds (or with a negative number, subtracts) days from a "YYYY-MM-DD" date. */
 export function addDays(date, days) {
   return Temporal.PlainDate.from(date).add({ days }).toString();

@@ -6,6 +6,8 @@ talks to a REST API.
 
 - People sign up and an admin approves them.
 - Admins manage members, instructors, admins, disciplines, levels, class groups and sessions.
+  From the calendar they can add or remove the sessions of whole weekdays at once
+  (e.g. "remove all Monday sessions").
 - Members and instructors see a personal calendar with only their own classes.
 - Admins export data as CSV, XML or JSON.
 
@@ -21,7 +23,7 @@ browser. The API a real backend has to provide is described in [API.md](API.md).
 | Styling    | Tailwind CSS 3, mobile-first                           |
 | Validation | Zod (form checks in the browser)                       |
 | Calendar   | FullCalendar 7                                         |
-| Text       | use-intl (all UI text in `src/i18n/en.json`)           |
+| Text       | use-intl, English and Finnish (`src/i18n/*.json`)      |
 | Time zones | temporal-polyfill (times are shown in Europe/Helsinki) |
 | Icons      | lucide-react                                           |
 
@@ -82,7 +84,7 @@ src/
     layout/             Public layout and the app shell (sidebar / bottom navigation)
     RequireAuth.jsx     Sends visitors to /login, shows "No access" for wrong roles
   hooks/                useApi (load page data), usePageTitle
-  i18n/                 en.json (all UI text), date formats, IntlProvider
+  i18n/                 en.json + fi.json (all UI text), date formats, IntlProvider
   lib/                  Helpers: time zones, names, form data, validation messages
   schemas/              Zod schemas for every form
   pages/
@@ -103,12 +105,16 @@ src/
 - **Login** stores the API token in localStorage and sends it as `Authorization: Bearer …`.
   A `401` from any request logs the user out and shows the login page.
 - **Times** are always shown in Helsinki time, whatever the device's time zone.
-- **Text**: all UI text is in `src/i18n/en.json`. To add Finnish, add `fi.json` and choose the
-  locale in `src/i18n/IntlProvider.jsx`.
+- **Languages**: the UI is in English and Finnish. All text is in `src/i18n/en.json` and
+  `src/i18n/fi.json` (same keys). The EN | FI switch is on the login pages and in the menu;
+  the choice is saved on the device, and the first visit follows the browser's language.
+  To add another language, add `<code>.json` and list it in `LOCALES` in
+  `src/i18n/IntlProvider.jsx`. Data such as group and discipline names isn't translated.
 
 ## Known limitations
 
 - The mock API is for development and demos only: it runs in the browser and stores
   passwords in plain text.
 - The privacy notice (`/privacy`) contains placeholder text the club must replace.
-- Finnish translations don't exist yet; there is no dark mode and no offline support.
+- There is no dark mode and no offline support.
+- The mock API's "emails" (printed in the browser console) are in English only.

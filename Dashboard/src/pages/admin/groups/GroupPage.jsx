@@ -288,7 +288,7 @@ export function GroupPage() {
                 value: p.id,
                 label:
                   p.role === "INSTRUCTOR"
-                    ? `${fullName(p)} (instructor)`
+                    ? t("instructorSuffix", { name: fullName(p) })
                     : fullName(p),
               }))}
               onSaved={reload}

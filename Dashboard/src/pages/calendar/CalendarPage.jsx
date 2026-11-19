@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useTranslations } from "use-intl";
 
-import { catalogApi, peopleApi } from "@/api/endpoints";
+import { catalogApi, groupsApi, peopleApi } from "@/api/endpoints";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageStatus } from "@/components/ui/PageStatus";
 import { useAuth } from "@/context/AuthContext";
@@ -21,18 +21,23 @@ const calendarPlaceholder = (
 const toOptions = (rows) =>
   rows.map((row) => ({ value: row.id, label: row.name }));
 
-/** Only admins can filter; everyone else already sees just their own sessions. */
+/**
+ * Only admins can filter; everyone else already sees just their own sessions. Admins
+ * also get the class groups for adding or removing sessions by weekday.
+ */
 async function loadFilterOptions(isAdmin) {
   if (!isAdmin) return null;
-  const [disciplines, levels, instructors] = await Promise.all([
+  const [disciplines, levels, instructors, groups] = await Promise.all([
     catalogApi.listDisciplines(),
     catalogApi.listLevels(),
     peopleApi.listInstructors(),
+    groupsApi.list(),
   ]);
   return {
     disciplines: toOptions(disciplines),
     levels: toOptions(levels),
     instructors: instructors.map((i) => ({ value: i.id, label: fullName(i) })),
+    groups,
   };
 }
 
