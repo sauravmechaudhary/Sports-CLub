@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';import LevelBadge from '../components/LevelBadge.jsx';
 import { WEEKLY_SCHEDULE, nextSession } from '../data/clubInfo.js';
 import { locale, capitalize } from '../lib/dates.js';
-import { useAuthLink } from '../components/public/AuthPopup.jsx';
+import { useAuthLink } from '../lib/authLinks.js';
 
 export default function Landing() {
   const { t, i18n } = useTranslation();

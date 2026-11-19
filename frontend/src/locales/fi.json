@@ -371,5 +371,9 @@
   "dashboard": {
     "hi": "Hei, {{name}}",
     "comingSoon": "Olet kirjautunut sisään. Hallintapaneeli tulee tähän pian."
+  },
+  "loginPage": {
+    "title": "Kirjaudu",
+    "comingSoon": "Kirjautumissivu tulee tähän pian."
   }
 }

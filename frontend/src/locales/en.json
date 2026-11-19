@@ -368,8 +368,12 @@
     "menu": "Menu",
     "close": "Close"
   },
-  "dashboard": {
+    "dashboard": {
     "hi": "Hi, {{name}}",
     "comingSoon": "You are logged in. The dashboard is coming here soon."
+  },
+  "loginPage": {
+    "title": "Log in",
+    "comingSoon": "The login page is coming here soon."
   }
 }

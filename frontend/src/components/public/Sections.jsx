@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import LevelBadge from '../LevelBadge.jsx';
 import { LEVELS } from '../../lib/levels.js';
 import { INSTRUCTORS, DISCIPLINES, initials } from '../../data/clubInfo.js';
-import { useAuthLink } from './AuthPopup.jsx';
+import { useAuthLink } from '../../lib/authLinks.js';
 
 // Small gold label + big serif title + optional text
 export function SectionHead({ kicker, title, text }) {

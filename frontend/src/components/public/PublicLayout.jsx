@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import LanguageSwitch from '../LanguageSwitch.jsx';
 import { Logo } from '../Logo.jsx';
 import { CLUB } from '../../data/clubInfo.js';
-import AuthPopup, { useAuthLink } from './AuthPopup.jsx';
+import { useAuthLink } from '../../lib/authLinks.js';
 
 // Small line icons (stroke uses the text color)
 const ICONS = {
@@ -150,8 +150,7 @@ export default function PublicLayout() {
 
       <main><Outlet /></main>
 
-      {/* Log in / Create account pop-up (opens with ?auth=login or ?auth=signup) */}
-      <AuthPopup />
+
       {/* ---------- Footer ---------- */}
       <footer className="border-t border-line bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-gray-500 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
