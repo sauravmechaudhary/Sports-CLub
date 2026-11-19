@@ -1,8 +1,67 @@
 import { z } from "zod";
 
-import { dateField, optionalIdField, optionalText, timeField } from "./shared";
+import { MAX_RANGE_DAYS } from "./class-groups";
+import {
+  checkboxField,
+  dateField,
+  idField,
+  idListField,
+  optionalDateField,
+  optionalIdField,
+  optionalText,
+  timeField,
+} from "./shared";
 
 export const SESSION_STATUSES = ["SCHEDULED", "CANCELLED"];
+
+/** What "remove" does to the matching sessions (admin calendar, by weekday). */
+export const BULK_REMOVE_MODES = ["delete", "cancel"];
+
+const weekdaysField = idListField
+  .refine((days) => days.length > 0, "weekdayRequired")
+  .refine((days) => days.every((day) => /^[1-7]$/.test(day)), "invalid");
+
+/** Add weekly times and their sessions on the chosen weekdays for one group. */
+export const bulkAddSchema = z
+  .object({
+    classGroupId: idField,
+    weekdays: weekdaysField,
+    startTime: timeField,
+    endTime: timeField,
+    from: dateField,
+    to: dateField,
+    instructorId: optionalIdField,
+  })
+  // "HH:mm" and "YYYY-MM-DD" strings compare correctly as plain text.
+  .refine((values) => values.endTime > values.startTime, {
+    path: ["endTime"],
+    error: "endAfterStart",
+  })
+  .refine((values) => values.to >= values.from, {
+    path: ["to"],
+    error: "dateRange",
+  })
+  .refine(
+    (values) =>
+      (Date.parse(values.to) - Date.parse(values.from)) / 86_400_000 <=
+      MAX_RANGE_DAYS,
+    { path: ["to"], error: "rangeTooLong" },
+  );
+
+/** Delete or cancel every session on the chosen weekdays (empty `to` = no end date). */
+export const bulkRemoveSchema = z
+  .object({
+    weekdays: weekdaysField,
+    classGroupId: optionalIdField,
+    from: dateField,
+    to: optionalDateField,
+    mode: z.enum(BULK_REMOVE_MODES, { error: "required" }),
+    endSchedule: checkboxField,
+  })
+  .refine((values) => !values.to || values.to >= values.from, {
+    path: ["to"],
+    error: "dateRange",
+  });
 
 export const sessionSchema = z
   .object({

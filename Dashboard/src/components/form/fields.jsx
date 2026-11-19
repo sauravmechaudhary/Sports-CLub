@@ -185,6 +185,52 @@ export function CheckboxField({ name, label, hint, defaultChecked }) {
   );
 }
 
+/** Radio buttons sharing one name. options: [{ value, label, hint? }] */
+export function RadioGroupField({ name, legend, options, defaultValue, hint }) {
+  const id = useId();
+  const error = useFieldError(name);
+  return (
+    <fieldset
+      aria-describedby={describedBy(id, hint, error)}
+      className="flex flex-col gap-1"
+    >
+      <legend className="mb-1 text-sm font-medium text-neutral-900">
+        {legend}
+      </legend>
+      {hint && (
+        <p id={`${id}-hint`} className="text-sm text-neutral-600">
+          {hint}
+        </p>
+      )}
+      {options.map((option) => (
+        <label
+          key={option.value}
+          className="flex min-h-11 items-start gap-3 py-2 text-sm"
+        >
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            defaultChecked={defaultValue === option.value}
+            className={CHECKBOX_CLASSES}
+          />
+          <span>
+            <span className="block text-neutral-900">{option.label}</span>
+            {option.hint && (
+              <span className="block text-neutral-600">{option.hint}</span>
+            )}
+          </span>
+        </label>
+      ))}
+      {error && (
+        <p id={`${id}-error`} className="text-sm font-medium text-red-700">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 /** Several checkboxes sharing one name; the form receives the checked values as a list. */
 export function CheckboxGroupField({
   name,

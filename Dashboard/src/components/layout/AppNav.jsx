@@ -15,6 +15,7 @@ import {
 import { Link, useLocation } from "react-router";
 import { useTranslations } from "use-intl";
 
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/context/AuthContext";
 import { cx } from "@/lib/cx";
 
@@ -74,10 +75,13 @@ export function AppNav({ role, name }) {
 
   return (
     <>
-      {/* Phones: top bar with the app name and log out */}
-      <header className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-2 md:hidden">
+      {/* Phones: top bar with the app name, language and log out */}
+      <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-4 py-2 md:hidden">
         <span className="text-lg font-bold text-brand-800">{t("appName")}</span>
-        <LogoutButton label={t("logout")} />
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+          <LogoutButton label={t("logout")} />
+        </div>
       </header>
 
       {/* Desktop: sidebar */}
@@ -111,6 +115,7 @@ export function AppNav({ role, name }) {
           </ul>
         </nav>
         <div className="border-t border-neutral-200 p-4">
+          <LanguageSwitcher className="mb-3" />
           <p className="mb-2 truncate text-sm text-neutral-700">
             {t("signedInAs", { name })}
           </p>

@@ -1,8 +1,10 @@
 import { useEffect } from "react";
+import { useTranslations } from "use-intl";
 
-/** Sets the browser tab title: "Calendar · EHMS Members". */
+/** Sets the browser tab title: "Calendar · EHMS Members" (in the current language). */
 export function usePageTitle(title) {
+  const appName = useTranslations("Metadata")("title");
   useEffect(() => {
-    document.title = title ? `${title} · EHMS Members` : "EHMS Members";
-  }, [title]);
+    document.title = title ? `${title} · ${appName}` : appName;
+  }, [title, appName]);
 }
