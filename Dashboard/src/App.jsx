@@ -1,0 +1,86 @@
+import { Navigate, Route, Routes } from "react-router";
+
+import { RequireAuth } from "@/components/RequireAuth";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { NotFound } from "@/components/ui/MessagePage";
+import { AdminHubPage } from "@/pages/admin/AdminHubPage";
+import { AuditLogPage } from "@/pages/admin/AuditLogPage";
+import { DisciplinesPage } from "@/pages/admin/DisciplinesPage";
+import { ExportPage } from "@/pages/admin/ExportPage";
+import { LevelsPage } from "@/pages/admin/LevelsPage";
+import { GroupPage } from "@/pages/admin/groups/GroupPage";
+import { GroupsPage } from "@/pages/admin/groups/GroupsPage";
+import { NewGroupPage } from "@/pages/admin/groups/NewGroupPage";
+import { NewPersonPage } from "@/pages/admin/people/NewPersonPage";
+import { PeoplePage } from "@/pages/admin/people/PeoplePage";
+import { PersonPage } from "@/pages/admin/people/PersonPage";
+import { SessionPage } from "@/pages/admin/sessions/SessionPage";
+import { SessionsPage } from "@/pages/admin/sessions/SessionsPage";
+import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { PrivacyPage } from "@/pages/auth/PrivacyPage";
+import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
+import { SignUpDonePage } from "@/pages/auth/SignUpDonePage";
+import { SignUpPage } from "@/pages/auth/SignUpPage";
+import { CalendarPage } from "@/pages/calendar/CalendarPage";
+import { ProfilePage } from "@/pages/profile/ProfilePage";
+import { ParticipantsPage } from "@/pages/teaching/ParticipantsPage";
+import { TeachingPage } from "@/pages/teaching/TeachingPage";
+
+/**
+ * All pages. Who may open a page is checked here for the UI only; the API checks
+ * permissions again on every request.
+ */
+export function App() {
+  return (
+    <Routes>
+      {/* The calendar is the home page. It sends visitors who aren't logged in to /login. */}
+      <Route index element={<Navigate to="/calendar" replace />} />
+
+      {/* Public pages */}
+      <Route element={<AuthLayout />}>
+        <Route path="login" element={<LoginPage />} />
+        <Route path="signup" element={<SignUpPage />} />
+        <Route path="signup/done" element={<SignUpDonePage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+      </Route>
+
+      {/* Pages that require login */}
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route element={<RequireAuth roles={["INSTRUCTOR"]} />}>
+          <Route path="teaching" element={<TeachingPage />} />
+        </Route>
+        <Route element={<RequireAuth roles={["INSTRUCTOR", "ADMIN"]} />}>
+          <Route path="teaching/:groupId" element={<ParticipantsPage />} />
+        </Route>
+        <Route path="admin" element={<RequireAuth roles={["ADMIN"]} />}>
+          <Route index element={<AdminHubPage />} />
+          <Route path="people" element={<PeoplePage />} />
+          <Route path="people/new" element={<NewPersonPage />} />
+          <Route path="people/:id" element={<PersonPage />} />
+          <Route path="groups" element={<GroupsPage />} />
+          <Route path="groups/new" element={<NewGroupPage />} />
+          <Route path="groups/:id" element={<GroupPage />} />
+          <Route path="sessions" element={<SessionsPage />} />
+          <Route path="sessions/:id" element={<SessionPage />} />
+          <Route path="disciplines" element={<DisciplinesPage />} />
+          <Route path="levels" element={<LevelsPage />} />
+          <Route path="export" element={<ExportPage />} />
+          <Route path="audit-log" element={<AuditLogPage />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
