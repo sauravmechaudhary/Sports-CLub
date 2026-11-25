@@ -5,6 +5,7 @@ import { authApi, catalogApi } from "@/api/endpoints";
 import {
   CheckboxField,
   CheckboxGroupField,
+  PasswordField,
   TextField,
 } from "@/components/form/fields";
 import { Form, SubmitButton } from "@/components/form/Form";
@@ -31,8 +32,9 @@ export function SignUpPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="mt-1 text-sm text-neutral-600">{t("intro")}</p>
+        {/* The "Create account" tab above is the visible title. */}
+        <h1 className="sr-only">{t("title")}</h1>
+        <p className="text-sm text-neutral-600">{t("intro")}</p>
       </div>
       {!disciplines ? (
         <PageStatus error={error} onRetry={reload} />
@@ -65,17 +67,15 @@ export function SignUpPage() {
             label={t("phone")}
             autoComplete="tel"
           />
-          <TextField
+          <PasswordField
             name="password"
-            type="password"
             label={t("password")}
             hint={t("passwordHint")}
             autoComplete="new-password"
             required
           />
-          <TextField
+          <PasswordField
             name="confirmPassword"
-            type="password"
             label={t("confirmPassword")}
             autoComplete="new-password"
             required
@@ -102,7 +102,7 @@ export function SignUpPage() {
               ),
             })}
           />
-          <SubmitButton>{t("submit")}</SubmitButton>
+          <SubmitButton className="w-full text-base">{t("submit")}</SubmitButton>
         </Form>
       )}
       <p className="border-t border-neutral-200 pt-4 text-sm text-neutral-700">

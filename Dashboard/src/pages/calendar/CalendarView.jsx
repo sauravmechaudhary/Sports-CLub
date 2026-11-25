@@ -235,7 +235,7 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
               className={cx(
                 "min-h-10 rounded-md px-3 text-sm font-medium",
                 currentView === view.type
-                  ? "bg-brand-700 text-white"
+                  ? "bg-brand-500 text-ink"
                   : "text-neutral-700 hover:bg-neutral-100",
               )}
             >

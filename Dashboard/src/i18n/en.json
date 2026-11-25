@@ -17,7 +17,9 @@
     "pagination": "Pagination",
     "apply": "Apply",
     "clear": "Clear",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "Language": {
     "label": "Language"
@@ -98,22 +100,47 @@
   },
   "Auth": {
     "layout": {
-      "tagline": "Espoon Historiallisen Miekkailun Seura ry"
+      "backHome": "Back to home",
+      "tabsLabel": "Log in or create an account",
+      "login": "Log in",
+      "signup": "Create account",
+      "eyebrow": "Longsword club · Est. 2022 · Helsinki",
+      "brand": "Sports club",
+      "lead": "Book longsword trainings, follow your level and see who is on the floor.",
+      "levelsTitle": "Three levels",
+      "levels": {
+        "1": "Beginner",
+        "2": "Intermediate",
+        "3": "Advanced"
+      },
+      "levelsNote": "An instructor verifies each step, the admin moves you up."
     },
     "login": {
       "title": "Log in",
       "email": "Email",
       "password": "Password",
       "submit": "Log in",
-      "forgot": "Forgot your password?",
-      "noAccount": "New here?",
+      "forgot": "Forgot password?",
+      "noAccount": "New to the club?",
       "signUpLink": "Create an account",
       "invalid": "Wrong email or password.",
       "pending": "Your account is waiting for approval by an admin. You'll get an email when it's approved.",
       "paused": "Your membership is paused. Contact the club if you'd like to continue.",
       "passwordSet": "Your password has been set. You can now log in.",
       "passwordChanged": "Your password was changed. Please log in again.",
-      "sessionExpired": "Your session has ended. Please log in again."
+      "sessionExpired": "Your session has ended. Please log in again.",
+      "emailPlaceholder": "name@example.com",
+      "orContinue": "or continue with",
+      "google": "Continue with Google",
+      "googleUnavailable": "Google sign-in isn't available yet. Please log in with your email and password.",
+      "dev": {
+        "title": "Development login",
+        "hint": "Demo mode: data is saved in this browser. Click a person to log in as them.",
+        "showAll": "Show all demo people ({count})",
+        "showFewer": "Show fewer",
+        "reset": "Reset demo data",
+        "resetDone": "Demo data restored."
+      }
     },
     "signup": {
       "title": "Create an account",
@@ -129,7 +156,7 @@
       "interestsHint": "Optional. Helps us find the right group for you.",
       "consent": "I agree that EHMS stores my details to manage my membership, as described in the <link>privacy notice</link>.",
       "submit": "Sign up",
-      "haveAccount": "Already have an account?",
+      "haveAccount": "Already a member?",
       "loginLink": "Log in"
     },
     "signupDone": {

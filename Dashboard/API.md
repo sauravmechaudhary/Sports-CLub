@@ -112,6 +112,11 @@ levels by `sortOrder`.
   Store only a hash of the token. Using a link invalidates the user's other links and logs
   them out everywhere. Unknown, used or expired token → 400 `invalidLink`.
 - Passwords: at least 8 characters, at most 128. Hash them (e.g. argon2id); never return them.
+- **Google sign-in: not built yet.** The login page has a "Continue with Google" button, but
+  for now it only tells people to use their email and password. Once the backend supports
+  Google (for example through Supabase Auth's Google provider), it should end the same way
+  as `POST /auth/login`: give the frontend a `token` for the `User`. Only people the club
+  already knows (or who then go through the normal `PENDING` approval) should get in.
 
 ## Disciplines and levels
 

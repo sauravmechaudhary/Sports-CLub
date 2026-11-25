@@ -16,6 +16,7 @@ import { Link, useLocation } from "react-router";
 import { useTranslations } from "use-intl";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { cx } from "@/lib/cx";
 
@@ -76,20 +77,22 @@ export function AppNav({ role, name }) {
   return (
     <>
       {/* Phones: top bar with the app name, language and log out */}
-      <header className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-white px-4 py-2 md:hidden">
-        <span className="min-w-0 text-base font-bold leading-tight text-brand-800">
+      <header className="flex items-center justify-between gap-2 bg-navy px-4 py-2 text-white md:hidden">
+        <span className="flex min-w-0 items-center gap-2 font-display text-lg font-bold uppercase leading-tight tracking-wide">
+          <Logo />
           {t("appName")}
         </span>
         <div className="flex shrink-0 items-center gap-1">
-          <LanguageSwitcher />
+          <LanguageSwitcher tone="dark" />
           {/* Icon only, so the app name has room on narrow phones. */}
           <LogoutButton label={t("logout")} iconOnly />
         </div>
       </header>
 
       {/* Desktop: sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-dvh">
-        <div className="px-6 py-5 text-xl font-bold leading-tight text-brand-800">
+      <aside className="hidden w-64 shrink-0 flex-col bg-navy text-white md:sticky md:top-0 md:flex md:h-dvh">
+        <div className="flex items-center gap-2.5 px-6 py-5 font-display text-xl font-bold uppercase leading-tight tracking-wide">
+          <Logo />
           {t("appName")}
         </div>
         <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-3">
@@ -105,8 +108,8 @@ export function AppNav({ role, name }) {
                     className={cx(
                       "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
                       active
-                        ? "bg-brand-50 text-brand-800"
-                        : "text-neutral-700 hover:bg-neutral-100",
+                        ? "bg-white/10 text-brand-500"
+                        : "text-white/75 hover:bg-white/10 hover:text-white",
                     )}
                   >
                     <Icon aria-hidden className="size-5" />
@@ -117,9 +120,9 @@ export function AppNav({ role, name }) {
             })}
           </ul>
         </nav>
-        <div className="border-t border-neutral-200 p-4">
-          <LanguageSwitcher className="mb-3" />
-          <p className="mb-2 truncate text-sm text-neutral-700">
+        <div className="border-t border-white/10 p-4">
+          <LanguageSwitcher tone="dark" className="mb-3" />
+          <p className="mb-2 truncate text-sm text-white/75">
             {t("signedInAs", { name })}
           </p>
           <LogoutButton label={t("logout")} />
@@ -168,7 +171,7 @@ function LogoutButton({ label, iconOnly = false }) {
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
       className={cx(
-        "flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-neutral-700 hover:bg-neutral-100",
+        "flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
         iconOnly ? "min-w-11 justify-center" : "px-3",
       )}
     >

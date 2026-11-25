@@ -24,8 +24,21 @@ const STORAGE_KEY = "ehms.locale";
 const isSupported = (code) =>
   typeof code === "string" && Object.hasOwn(MESSAGES, code);
 
-/** The saved choice, else the first supported language of the browser, else English. */
+/**
+ * ?lang=fi in the address (the public website sends it, so the Dashboard opens in the
+ * language the visitor was reading), else the saved choice, else the first supported
+ * language of the browser, else English.
+ */
 function initialLocale() {
+  const fromLink = new URLSearchParams(window.location.search).get("lang");
+  if (isSupported(fromLink)) {
+    try {
+      localStorage.setItem(STORAGE_KEY, fromLink);
+    } catch {
+      // Storage blocked: the link's language still applies to this visit.
+    }
+    return fromLink;
+  }
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isSupported(saved)) return saved;

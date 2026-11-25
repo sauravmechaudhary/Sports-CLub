@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState } from "react";
+import { useTranslations } from "use-intl";
 
 import { cx } from "@/lib/cx";
 
@@ -74,6 +76,55 @@ export function TextField({
         className={cx(inputClasses(Boolean(error)), className)}
         {...inputProps}
       />
+    </FieldShell>
+  );
+}
+
+/** Password input with an eye button that shows or hides what was typed. */
+export function PasswordField({
+  name,
+  label,
+  hint,
+  required,
+  className,
+  ...inputProps
+}) {
+  const t = useTranslations("Common");
+  const id = useId();
+  const error = useFieldError(name);
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      hint={hint}
+      error={error}
+      required={required}
+    >
+      <div className="relative">
+        <input
+          id={id}
+          name={name}
+          type={visible ? "text" : "password"}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          className={cx(inputClasses(Boolean(error)), "pr-12", className)}
+          {...inputProps}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible(!visible)}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
+          title={visible ? t("hidePassword") : t("showPassword")}
+          aria-pressed={visible}
+          aria-controls={id}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-neutral-600 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700"
+        >
+          <Icon aria-hidden className="size-5" />
+        </button>
+      </div>
     </FieldShell>
   );
 }

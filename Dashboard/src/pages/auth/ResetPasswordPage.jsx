@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { useTranslations } from "use-intl";
 
 import { authApi } from "@/api/endpoints";
-import { TextField } from "@/components/form/fields";
+import { PasswordField } from "@/components/form/fields";
 import { Form, FormMessage, SubmitButton } from "@/components/form/Form";
 import { LinkButton } from "@/components/ui/Button";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -24,21 +24,19 @@ export function ResetPasswordPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <h1 className="font-display text-3xl font-bold uppercase tracking-wide">{t("title")}</h1>
       {token ? (
         <Form action={handleSubmit} schema={resetPasswordSchema}>
           <input type="hidden" name="token" value={token} />
-          <TextField
+          <PasswordField
             name="password"
-            type="password"
             label={t("password")}
             hint={tSignup("passwordHint")}
             autoComplete="new-password"
             required
           />
-          <TextField
+          <PasswordField
             name="confirmPassword"
-            type="password"
             label={t("confirmPassword")}
             autoComplete="new-password"
             required

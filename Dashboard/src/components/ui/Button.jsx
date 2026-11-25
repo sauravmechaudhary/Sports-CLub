@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { cx } from "@/lib/cx";
 
 const VARIANTS = {
-  primary: "bg-brand-700 text-white hover:bg-brand-800",
+  primary: "bg-brand-500 text-ink hover:bg-brand-600",
   secondary:
     "border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100",
   danger: "bg-red-700 text-white hover:bg-red-800",

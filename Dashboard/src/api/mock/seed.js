@@ -3,7 +3,7 @@ import { addDays, startOfWeek, todayInClubTime } from "@/lib/time";
 import { generateSessions } from "./recurrence";
 
 /** Every demo account uses this password (listed in .env.example). */
-const DEMO_PASSWORD = "Password123!";
+export const DEMO_PASSWORD = "Password123!";
 
 const DISCIPLINES = [
   [

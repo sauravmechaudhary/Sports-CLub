@@ -28,6 +28,12 @@ export function getDb() {
   return db;
 }
 
+/** Throws away every change and starts again with fresh demo data. */
+export function resetDb() {
+  db = createSeedData();
+  saveDb();
+}
+
 export function saveDb() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));

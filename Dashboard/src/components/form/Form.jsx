@@ -105,16 +105,20 @@ export function Form({
   );
 }
 
-/** tone: "error" | "success" */
+const MESSAGE_TONES = {
+  error: "border-red-300 bg-red-50 text-red-900",
+  success: "border-green-300 bg-green-50 text-green-900",
+  info: "border-brand-100 bg-brand-50 text-brand-800",
+};
+
+/** tone: "error" | "success" | "info" */
 export function FormMessage({ tone, children }) {
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cx(
         "rounded-lg border px-3 py-2 text-sm",
-        tone === "error"
-          ? "border-red-300 bg-red-50 text-red-900"
-          : "border-green-300 bg-green-50 text-green-900",
+        MESSAGE_TONES[tone] ?? MESSAGE_TONES.success,
       )}
     >
       {children}

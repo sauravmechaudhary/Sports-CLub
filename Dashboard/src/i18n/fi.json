@@ -17,7 +17,9 @@
     "pagination": "Sivutus",
     "apply": "Käytä",
     "clear": "Tyhjennä",
-    "choose": "Valitse…"
+    "choose": "Valitse…",
+    "showPassword": "Näytä salasana",
+    "hidePassword": "Piilota salasana"
   },
   "Language": {
     "label": "Kieli"
@@ -98,22 +100,47 @@
   },
   "Auth": {
     "layout": {
-      "tagline": "Espoon Historiallisen Miekkailun Seura ry"
+      "backHome": "Takaisin etusivulle",
+      "tabsLabel": "Kirjaudu tai luo tili",
+      "login": "Kirjaudu",
+      "signup": "Luo tili",
+      "eyebrow": "Pitkämiekkaseura · Perustettu 2022 · Helsinki",
+      "brand": "Urheiluseura",
+      "lead": "Varaa pitkämiekkatreenit, seuraa tasoasi ja näe, ketkä ovat salilla.",
+      "levelsTitle": "Kolme tasoa",
+      "levels": {
+        "1": "Aloittelija",
+        "2": "Keskitaso",
+        "3": "Edistynyt"
+      },
+      "levelsNote": "Ohjaaja vahvistaa jokaisen askeleen, ylläpitäjä nostaa tasoasi."
     },
     "login": {
       "title": "Kirjaudu sisään",
       "email": "Sähköposti",
       "password": "Salasana",
       "submit": "Kirjaudu",
-      "forgot": "Unohditko salasanasi?",
-      "noAccount": "Uusi käyttäjä?",
+      "forgot": "Unohtuiko salasana?",
+      "noAccount": "Uusi seurassa?",
       "signUpLink": "Luo tili",
       "invalid": "Väärä sähköposti tai salasana.",
       "pending": "Tilisi odottaa ylläpitäjän hyväksyntää. Saat sähköpostia, kun tili on hyväksytty.",
       "paused": "Jäsenyytesi on tauolla. Ota yhteyttä seuraan, jos haluat jatkaa.",
       "passwordSet": "Salasanasi on asetettu. Voit nyt kirjautua sisään.",
       "passwordChanged": "Salasanasi vaihdettiin. Kirjaudu sisään uudelleen.",
-      "sessionExpired": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen."
+      "sessionExpired": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
+      "emailPlaceholder": "nimi@esimerkki.fi",
+      "orContinue": "tai jatka",
+      "google": "Jatka Googlella",
+      "googleUnavailable": "Google-kirjautuminen ei ole vielä käytössä. Kirjaudu sähköpostilla ja salasanalla.",
+      "dev": {
+        "title": "Kehityskirjautuminen",
+        "hint": "Demotila: tiedot tallentuvat tähän selaimeen. Napsauta henkilöä kirjautuaksesi hänenä.",
+        "showAll": "Näytä kaikki demohenkilöt ({count})",
+        "showFewer": "Näytä vähemmän",
+        "reset": "Palauta demodata",
+        "resetDone": "Demodata palautettu."
+      }
     },
     "signup": {
       "title": "Luo tili",
@@ -129,7 +156,7 @@
       "interestsHint": "Vapaaehtoinen. Auttaa meitä löytämään sinulle sopivan ryhmän.",
       "consent": "Hyväksyn, että EHMS tallentaa tietoni jäsenyyteni hoitamista varten <link>tietosuojaselosteen</link> mukaisesti.",
       "submit": "Rekisteröidy",
-      "haveAccount": "Onko sinulla jo tili?",
+      "haveAccount": "Oletko jo jäsen?",
       "loginLink": "Kirjaudu sisään"
     },
     "signupDone": {

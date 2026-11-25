@@ -33,14 +33,30 @@ Requires **Node.js 20.19+ or 22.12+**.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:5174
 ```
+
+### Together with the public website
+
+The club's public website is the `frontend/` app next to this folder. Its "Log in" and
+"Join the club" buttons open this app's login pop-up, and after logging in people land
+here. "Back to home" in the pop-up goes back to the website. To try it, run both:
+
+```bash
+cd frontend  && npm run dev   # website   http://localhost:5173
+cd Dashboard && npm run dev   # dashboard http://localhost:5174
+```
+
+The addresses are set with `VITE_SITE_URL` here (see [`.env.example`](.env.example)) and
+`VITE_DASHBOARD_URL` in `frontend/` (see `frontend/src/lib/authLinks.js`). The website
+passes its language along (`/login?lang=fi`), so the Dashboard opens in the same language.
 
 ### Login accounts (mock API)
 
-All demo accounts (admin, instructors, members, and the pending and paused accounts for
-trying the login errors) and the shared password are listed in [`.env.example`](.env.example),
-together with how to reset the demo data. The mock doesn't send email: password links and
+In demo mode the login page has a **Development login** box: click a person to log in as
+them, or reset the demo data. All demo accounts (admin, instructors, members, and the
+pending and paused accounts for trying the login errors) and the shared password are also
+listed in [`.env.example`](.env.example), together with how to reset the demo data. The mock doesn't send email: password links and
 other "emails" are printed in the browser console.
 
 ## Connecting a backend

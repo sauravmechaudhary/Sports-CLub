@@ -83,7 +83,7 @@ export function WeekdayBulkDialog({ request, groups, onClose, onChanged }) {
                 className={cx(
                   "min-h-10 flex-1 rounded-md px-3 text-sm font-medium",
                   tab === value
-                    ? "bg-brand-700 text-white"
+                    ? "bg-brand-500 text-ink"
                     : "text-neutral-700 hover:bg-neutral-100",
                 )}
               >

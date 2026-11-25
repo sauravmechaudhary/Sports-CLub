@@ -11,10 +11,11 @@ html {
   outline-color: theme("colors.brand.700");
 }
 
-/* FullCalendar ("classic" theme) in the brand colours. See src/pages/calendar. */
+/* FullCalendar ("classic" theme) in the club colours: navy-blue sessions with white
+   text, today in light gold. See src/pages/calendar. */
 .ehms-calendar {
   --fc-classic-primary: theme("colors.brand.700");
-  --fc-classic-event: theme("colors.brand.700");
+  --fc-classic-event: theme("colors.sky.900");
   --fc-classic-today: theme("colors.brand.50");
 }
 

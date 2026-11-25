@@ -21,7 +21,7 @@ export function ForgotPasswordPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="font-display text-3xl font-bold uppercase tracking-wide">{t("title")}</h1>
         <p className="mt-1 text-sm text-neutral-600">{t("intro")}</p>
       </div>
       <Form action={handleSubmit} schema={forgotPasswordSchema}>
