@@ -1,39 +1,37 @@
-// PLACEHOLDER: the login / create account page (/login).
-// Replace this file with the real login page.
-//
-// Good to know for the real page:
-//   /login?tab=signup  -> the "Join the club" buttons use this, so open on "Create account"
-//   const { login, signup, user } = useAuth();   (src/context/AuthContext.jsx)
-//   After a successful login, go to /dashboard. Use useAuth() so the rest of the site knows who is logged in.
-import { Link, Navigate } from 'react-router-dom';
+// /login: the login now lives in the Dashboard app (its login pop-up), so this page only
+// sends the visitor there. /login?tab=signup opens it on "Create account".
+// The address of the Dashboard is set in src/lib/authLinks.js.
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext.jsx';
-import LanguageSwitch from '../components/LanguageSwitch.jsx';
-import { Logo } from '../components/Logo.jsx';
+import { useAuthLink } from '../lib/authLinks.js';
 
 export default function Login() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const authLink = useAuthLink();
+  const tab = new URLSearchParams(window.location.search).get('tab') === 'signup' ? 'signup' : 'login';
+  const target = authLink(tab);
+  // If the Dashboard address points back at this website (e.g. the website itself runs on
+  // port 5174), forwarding would reload this page forever. Explain instead.
+  const pointsHere = new URL(target).origin === window.location.origin;
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  useEffect(() => {
+    if (!pointsHere) window.location.replace(target);
+  }, [target, pointsHere]);
 
+  if (pointsHere) {
+    return (
+      <p className="mx-auto max-w-xl p-8 text-center">
+        The Dashboard should run at <b>{new URL(target).origin}</b>, but this website is running there.
+        Run the website on port 5173 and the Dashboard on 5174 (<code>cd Dashboard &amp;&amp; npm run dev</code>),
+        or set VITE_DASHBOARD_URL (see src/lib/authLinks.js).
+      </p>
+    );
+  }
+
+  // Shown only for a moment, or if the redirect is blocked.
   return (
-    <div className="min-h-screen bg-[#f6f7f9]">
-      <header className="border-b border-line bg-white">
-        <div className="flex h-16 items-center gap-3 px-3 sm:px-5">
-          <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold uppercase tracking-wide">
-            <Logo />{t('brand')}
-          </Link>
-          <div className="ml-auto"><LanguageSwitch /></div>
-        </div>
-      </header>
-
-      <main className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-16">
-        <span className="kicker">{t('auth.login')}</span>
-        <h1 className="font-serif text-4xl font-semibold">{t('loginPage.title')}</h1>
-        <p className="text-lg text-gray-500">{t('loginPage.comingSoon')}</p>
-        <div><Link to="/" className="btn-round-ghost">← {t('public.backHome')}</Link></div>
-      </main>
-    </div>
+    <p className="p-8 text-center">
+      <a href={target} className="font-semibold text-pitch-600 underline">{t(tab === 'signup' ? 'auth.signup' : 'auth.login')}</a>
+    </p>
   );
 }
