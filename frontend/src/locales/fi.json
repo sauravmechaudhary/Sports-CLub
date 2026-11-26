@@ -1,6 +1,6 @@
 {
   "brand": "Urheiluseura",
-  "sport": "Pitkämiekka",
+  "sport": "Miekkailutaidot",
   "nav": {
     "home": "Etusivu",
     "calendar": "Kalenteri",
@@ -49,7 +49,7 @@
     "capacity": "Paikkoja"
   },
   "auth": {
-    "lead": "Varaa pitkämiekkatreenit, seuraa tasoasi ja näe, ketkä ovat salilla.",
+    "lead": "Varaa treenit seitsemässä miekkailutaidossa, seuraa tasoasi ja näe, ketkä ovat salilla.",
     "login": "Kirjaudu",
     "signup": "Luo tili",
     "loginBtn": "Kirjaudu",
@@ -63,7 +63,7 @@
     "resetDone": "Demodata palautettu.",
     "showAll": "Näytä kaikki demohenkilöt ({{count}})",
     "showFewer": "Näytä vähemmän",
-    "eyebrow": "Pitkämiekkaseura · Perustettu 2022 · Helsinki",
+    "eyebrow": "Historialliset kamppailulajit · Perustettu 2022 · Helsinki",
     "levelsTitle": "Kolme tasoa",
     "levelsNote": "Ohjaaja vahvistaa jokaisen askeleen, ylläpitäjä nostaa tasoasi.",
     "orContinue": "tai jatka",
@@ -121,7 +121,7 @@
     "past": "Päättynyt",
     "yours": "Oma vuorosi",
     "attendanceHint": "Merkitse paikalla olleet jäsenet.",
-    "joined": "Olet ilmoittautunut pitkämiekkatreeniin {{date}}.",
+    "joined": "Olet ilmoittautunut treeniin {{date}}.",
     "left": "Ilmoittautuminen peruttu.",
     "removed": "Vuoro poistettu."
   },
@@ -140,7 +140,7 @@
     "toLevel": "Nousu tasolle",
     "pickInstructor": "Vahvistava ohjaaja",
     "note": "Viesti ohjaajalle",
-    "notePlaceholder": "esim. Olen treenannut keskitason pitkämiekkaa kahdesti viikossa elokuusta asti ja osaan leikkausharjoitukset.",
+    "notePlaceholder": "esim. Olen treenannut keskitasolla kahdesti viikossa elokuusta asti ja osaan pariharjoitukset.",
     "send": "Lähetä pyyntö",
     "sent": "Pyyntö lähetetty: {{name}}.",
     "withdraw": "Peru pyyntö",

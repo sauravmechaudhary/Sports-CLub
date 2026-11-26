@@ -1,6 +1,6 @@
 {
   "brand": "Sports club",
-  "sport": "Longsword",
+  "sport": "Sword arts",
   "nav": {
     "home": "Home",
     "calendar": "Calendar",
@@ -49,7 +49,7 @@
     "capacity": "Capacity"
   },
   "auth": {
-    "lead": "Book longsword trainings, follow your level and see who is on the floor.",
+    "lead": "Book trainings in seven sword arts, follow your level and see who is on the floor.",
     "login": "Log in",
     "signup": "Create account",
     "loginBtn": "Log in",
@@ -63,7 +63,7 @@
     "resetDone": "Demo data restored.",
     "showAll": "Show all demo people ({{count}})",
     "showFewer": "Show fewer",
-    "eyebrow": "Longsword club · Est. 2022 · Helsinki",
+    "eyebrow": "Historical martial arts · Est. 2022 · Helsinki",
     "levelsTitle": "Three levels",
     "levelsNote": "An instructor verifies each step, the admin moves you up.",
     "orContinue": "or continue with",
@@ -121,7 +121,7 @@
     "past": "Finished",
     "yours": "Your session",
     "attendanceHint": "Tick the members who came.",
-    "joined": "You are signed up for longsword training on {{date}}.",
+    "joined": "You are signed up for the training on {{date}}.",
     "left": "Sign-up cancelled.",
     "removed": "Session removed."
   },
@@ -140,7 +140,7 @@
     "toLevel": "Move up to",
     "pickInstructor": "Instructor who verifies you",
     "note": "Note for the instructor",
-    "notePlaceholder": "e.g. I have trained Intermediate longsword twice a week since August and can do the cutting drills.",
+    "notePlaceholder": "e.g. I have trained at Intermediate level twice a week since August and can do the partner drills.",
     "send": "Send request",
     "sent": "Request sent to {{name}}.",
     "withdraw": "Withdraw request",
