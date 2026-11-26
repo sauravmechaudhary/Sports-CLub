@@ -2,10 +2,12 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';import LevelBadge from '../components/LevelBadge.jsx';
+import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';
 import { WEEKLY_SCHEDULE, nextSession } from '../data/clubInfo.js';
 import { locale, capitalize } from '../lib/dates.js';
 import { useAuthLink } from '../lib/authLinks.js';
+import LevelBadge from '../components/LevelBadge.jsx';
+import TeachSection from '../components/public/TeachSection.jsx';
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
@@ -47,10 +49,8 @@ export default function Landing() {
       </section>
 
       {/* ---------- What we teach ---------- */}
-      <Section alt>
-        <SectionHead kicker={t('public.teachKicker')} title={t('public.teachTitle')} text={t('public.teachText')} />
-        <DisciplineGrid />
-      </Section>
+      <TeachSection />
+
 
       {/* ---------- How it works ---------- */}      <Section>
         <SectionHead kicker={t('public.home.howKicker')} title={t('public.home.howTitle')} text={t('public.home.howText')} />

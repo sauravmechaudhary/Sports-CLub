@@ -304,9 +304,9 @@
       }
     },
     "home": {
-      "kicker": "Pitkämiekkaseura · Helsinki",
-      "title": "Opi pitkämiekkaa seurassa, joka kasvaa kanssasi",
-      "lead": "Varaa treenit verkossa, näe ketkä ovat salilla ja etene aloittelijasta edistyneeksi ohjaajasi kanssa.",
+      "kicker": "Historialliset kamppailulajit · Helsinki",
+      "title": "Seitsemän miekkailutaitoa. Yksi seura.",
+      "lead": "Pitkämiekasta ja rapiirista sapeliin, gekikeniin ja painiin. Varaa treenit verkossa, näe ketkä ovat salilla ja etene aloittelijasta edistyneeksi ohjaajasi kanssa.",
       "nextBeginner": "Seuraava aloittelijoiden treeni",
       "withInstructor": "ohjaajana {{name}}",
       "howKicker": "Näin se toimii",

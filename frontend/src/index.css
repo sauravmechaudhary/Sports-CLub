@@ -23,3 +23,5 @@
   .footer-head { @apply mb-2 block text-xs font-semibold uppercase tracking-wider text-ink; }
   .pill { @apply inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
 }
+
+@keyframes slideFill { from { width: 0; } to { width: 100%; } }
