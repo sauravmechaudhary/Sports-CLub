@@ -107,7 +107,7 @@ export default function PublicLayout() {
         id="side-menu"
         aria-label={t('public.menu')}
         aria-hidden={!menuOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col gap-1 bg-white px-3.5 pb-4 pt-3 shadow-[20px_0_60px_rgba(0,0,0,0.25)] transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col gap-1 bg-white px-3.5 pb-4 pt-3 transition-[transform,box-shadow] duration-300 motion-reduce:transition-none ${menuOpen ? 'translate-x-0 shadow-[20px_0_60px_rgba(0,0,0,0.25)]' : '-translate-x-full shadow-none'}`}
       >
         <div className="mb-3 flex h-12 items-center">
           <button

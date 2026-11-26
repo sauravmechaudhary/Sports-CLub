@@ -278,21 +278,21 @@
       "wrestling": "Historiallinen paini"
     },
     "footer": {
-      "about": "Pitkämiekkaseura Helsingissä vuodesta {{year}}."
+      "about": "Historiallisten kamppailulajien seura Helsingissä vuodesta {{year}}."
     },
     "teachesUpTo": "Ohjaa tasolle {{level}} asti",
     "levelsKicker": "Kolme tasoa",
     "instructorsKicker": "Ohjaajat",
     "faqKicker": "Kysymykset",
     "levelText": {
-      "1": "Asennot, jalkatyö ja perusleikkaukset. Kokemusta ei tarvita.",
-      "2": "Pariharjoitukset, ajoitus ja etäisyys.",
+      "1": "Asennot, jalkatyö ja perustekniikat. Kokemusta ei tarvita.",
+      "2": "Pariharjoitukset, ajoitus ja etäisyys useammalla aseella.",
       "3": "Vapaa ottelu täysissä suojavarusteissa."
     },
     "faq": {
       "sword": {
         "q": "Tarvitsenko oman miekan?",
-        "a": "Et. Seura lainaa harjoitusmiekat ja perusvarusteet aloittelijoille."
+        "a": "Et. Seura lainaa harjoitusaseet ja perusvarusteet aloittelijoille."
       },
       "age": {
         "q": "Kuinka vanha minun pitää olla?",
@@ -329,22 +329,22 @@
       "bannerText": "Luo tili ja varaa aloittelijoiden treeni jo tällä viikolla."
     },
     "about": {
-      "title": "Pitkämiekkaseura kaikille tasoille",
-      "lead": "Keitä olemme, miten treenaamme ja ketkä sinua ohjaavat.",
+      "title": "Seitsemän historiallista kamppailulajia, yksi seura",
+      "lead": "Keitä olemme, mitä opetamme ja ketkä sinua ohjaavat, ensimmäisestä treenistä vapaaseen otteluun.",
       "storyKicker": "Vuodesta {{year}}",
       "storyTitle": "Tarinamme",
-      "story1": "Urheiluseura sai alkunsa vuonna {{year}}, kun joukko ystäviä alkoi harjoitella pitkämiekkaa helsinkiläisen koulun salilla. Nyt treenaamme useita kertoja viikossa neljän ohjaajan kanssa.",
-      "story2": "Harjoittelemme historiallista eurooppalaista pitkämiekkailua: vanhojen miekkailukirjojen asentoja, leikkauksia ja tekniikoita, turvallisesti nykyaikaisilla varusteilla. Aiempaa kokemusta ei tarvita.",
+      "story1": "Urheiluseura sai alkunsa vuonna {{year}}, kun joukko ystäviä alkoi harjoitella pitkämiekkaa helsinkiläisen koulun salilla. Ryhmä kasvoi, uusia ohjaajia tuli mukaan, ja nyt opetamme seitsemää historiallista kamppailulajia useita kertoja viikossa.",
+      "story2": "Harjoittelemme Euroopan ja Japanin vanhoja kamppailutaitoja: pitkämiekkaa, sivumiekkaa, rapiiria, sapelia, messeriä, gekikeniä ja historiallista painia. Jokainen tekniikka perustuu historiallisiin lähteisiin, ja treenaamme turvallisesti nykyaikaisilla varusteilla. Aiempaa kokemusta ei tarvita: useimmat aloittavat pitkämiekasta ja kokeilevat sitten muita lajeja.",
       "valuesKicker": "Arvomme",
       "valuesTitle": "Mikä meille on tärkeää",
       "values": {
         "safety": {
           "title": "Turvallisuus ensin",
-          "text": "Suojavarusteet otteluissa, tarkastetut miekat ja alkulämmittely jokaisessa treenissä."
+          "text": "Suojavarusteet otteluissa, tarkastetut harjoitusaseet ja alkulämmittely jokaisessa treenissä."
         },
         "respect": {
           "title": "Kunnioitus",
-          "text": "Tervehdimme paria ennen ja jälkeen jokaisen ottelun. Kaikki ovat tervetulleita."
+          "text": "Tervehdimme paria ennen ja jälkeen jokaisen ottelun, aseesta riippumatta. Kaikki ovat tervetulleita."
         },
         "steps": {
           "title": "Askel kerrallaan",
@@ -357,7 +357,15 @@
       "instructorsTitle": "Tutustu ohjaajiin",
       "faqTitle": "Hyvä tietää",
       "bannerTitle": "Valmis kokeilemaan?",
-      "bannerText": "Varaa ensimmäinen aloittelijoiden treenisi."
+      "bannerText": "Varaa ensimmäinen aloittelijoiden treenisi. Pitkämiekka on hyvä laji aloittaa.",
+      "artsLabel": "Mitä voit treenata",
+      "artsHint": "Klikkaa lajia lukeaksesi siitä lisää.",
+      "stats": {
+        "disciplines": "Lajia",
+        "levels": "Tasoa",
+        "instructors": "Ohjaajaa",
+        "founded": "Perustettu"
+      }
     },
     "contact": {
       "title": "Kysyttävää? Kirjoita meille",

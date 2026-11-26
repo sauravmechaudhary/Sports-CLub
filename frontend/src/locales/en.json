@@ -278,21 +278,21 @@
       "wrestling": "Historical wrestling"
     },
     "footer": {
-      "about": "Longsword club in Helsinki since {{year}}."
+      "about": "Historical martial arts club in Helsinki since {{year}}."
     },
     "teachesUpTo": "Teaches up to {{level}}",
     "levelsKicker": "Three levels",
     "instructorsKicker": "Instructors",
     "faqKicker": "Questions",
     "levelText": {
-      "1": "Guards, footwork and the basic cuts. No experience needed.",
-      "2": "Partner drills, timing and distance.",
+      "1": "Stances, footwork and basic techniques. No experience needed.",
+      "2": "Partner drills, timing and distance, with more than one weapon.",
       "3": "Free sparring in full protective gear."
     },
     "faq": {
       "sword": {
         "q": "Do I need my own sword?",
-        "a": "No. The club lends training swords and basic gear to Beginners."
+        "a": "No. The club lends training weapons and basic gear to Beginners."
       },
       "age": {
         "q": "How old do I need to be?",
@@ -329,22 +329,22 @@
       "bannerText": "Create an account and book a Beginner session this week."
     },
     "about": {
-      "title": "A longsword club for every level",
-      "lead": "Who we are, how we train and who teaches you.",
+      "title": "Seven historical martial arts, one club",
+      "lead": "Who we are, what we teach and who guides you, from your first class to free sparring.",
       "storyKicker": "Since {{year}}",
       "storyTitle": "Our story",
-      "story1": "Sports club started in {{year}}, when a group of friends began practising longsword in a school gym in Helsinki. Today we train several times a week with four instructors.",
-      "story2": "We study historical European longsword fencing: the guards, cuts and plays from old fencing books, trained safely with modern gear. You don't need any experience to start.",
+      "story1": "Sports club started in {{year}}, when a group of friends began practising longsword in a school gym in Helsinki. The group grew, new instructors joined, and today we teach seven historical martial arts several times a week.",
+      "story2": "We study the old fighting arts of Europe and Japan: longsword, side sword, rapier, saber, messer, gekiken and historical wrestling. Every technique comes from historical sources and is trained safely with modern gear. No experience needed: most members start with longsword and then try the others.",
       "valuesKicker": "Our values",
       "valuesTitle": "What we care about",
       "values": {
         "safety": {
           "title": "Safety first",
-          "text": "Protective gear for sparring, checked blades and a warm-up before every session."
+          "text": "Protective gear for sparring, checked training weapons and a warm-up before every session."
         },
         "respect": {
           "title": "Respect",
-          "text": "We salute our partner before and after every bout. Everyone is welcome."
+          "text": "We salute our partner before and after every bout, with any weapon. Everyone is welcome."
         },
         "steps": {
           "title": "Step by step",
@@ -357,7 +357,15 @@
       "instructorsTitle": "Meet the instructors",
       "faqTitle": "Good to know",
       "bannerTitle": "Ready to try?",
-      "bannerText": "Book your first Beginner training."
+      "bannerText": "Book your first Beginner training. Longsword is a great place to start.",
+      "artsLabel": "What you can train",
+      "artsHint": "Click an art to read more about it.",
+      "stats": {
+        "disciplines": "Disciplines",
+        "levels": "Levels",
+        "instructors": "Instructors",
+        "founded": "Founded"
+      }
     },
     "contact": {
       "title": "Questions? Write to us",

@@ -57,14 +57,14 @@ export function LevelCards() {
   );
 }
 
-// Instructor list. wide = 4 cards in a row (About us), otherwise a stacked list (Home).
+// Instructor list. wide = cards (About us: 2 in a row on a phone, 4 on a computer), otherwise a stacked list (Home).
 export function InstructorList({ wide = false }) {
   const { t } = useTranslation();
   return (
-    <div className={wide ? 'grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4' : 'flex flex-col gap-3'}>
+    <div className={wide ? 'grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4' : 'flex flex-col gap-3'}>
       {INSTRUCTORS.map((i) => (
-        <div key={i.name} className={`flex gap-3.5 rounded-2xl border border-line bg-white p-4 ${wide ? 'flex-col p-6' : 'items-center'}`}>
-          <span className={`grid flex-none place-items-center rounded-full bg-[#e8ecf4] font-bold text-brand ${wide ? 'h-16 w-16 text-xl' : 'h-11 w-11'}`}>
+        <div key={i.name} className={`flex gap-3.5 rounded-2xl border border-line bg-white ${wide ? 'flex-col p-4 sm:p-6' : 'items-center p-4'}`}>
+          <span className={`grid flex-none place-items-center rounded-full bg-[#e8ecf4] font-bold text-brand ${wide ? 'h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-xl' : 'h-11 w-11'}`}>
             {initials(i.name)}
           </span>
           <span>
