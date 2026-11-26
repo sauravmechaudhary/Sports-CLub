@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Section, SectionHead, LevelCards, InstructorList, FaqGrid, JoinBanner } from '../components/public/Sections.jsx';
-import { CLUB, DISCIPLINES, INSTRUCTORS } from '../data/clubInfo.js';
-import { LEVELS } from '../lib/levels.js';
+import { CLUB, DISCIPLINES } from '../data/clubInfo.js';
 import DisciplinePopup from '../components/public/DisciplinePopup.jsx';
 
 export default function About() {
@@ -13,32 +12,14 @@ export default function About() {
   // Which art's pop-up is open (its number in DISCIPLINES), or null. Same pop-up as on the Home page.
   const [openArt, setOpenArt] = useState(null);
 
-  // Number cards in the header. The numbers come from the data files, so they stay correct.
-  const stats = [
-    { value: DISCIPLINES.length, label: t('public.about.stats.disciplines') },
-    { value: LEVELS.length, label: t('public.about.stats.levels') },
-    { value: INSTRUCTORS.length, label: t('public.about.stats.instructors') },
-    { value: CLUB.founded, label: t('public.about.stats.founded') },
-  ];
-
   return (
     <>
-      {/* ---------- Header: title left, club numbers right ---------- */}
+      {/* Header: same voice and text sizes as the Home page hero (Landing.jsx) */}
       <header className="border-b border-line bg-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.4fr_1fr]">
-          <div className="flex flex-col gap-3">
-            <span className="kicker">{t('public.nav.about')}</span>
-            <h1 className="max-w-2xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">{t('public.about.title')}</h1>
-            <p className="max-w-xl text-lg text-gray-500">{t('public.about.lead')}</p>
-          </div>
-          <dl className="grid grid-cols-2 gap-3">
-            {stats.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse rounded-2xl border border-line bg-[#f6f7f9] px-5 py-4">
-                <dt className="mt-1.5 text-sm font-semibold uppercase tracking-wider text-gray-500">{s.label}</dt>
-                <dd className="font-serif text-4xl font-semibold leading-none text-brand tabular-nums">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-14 sm:px-6 md:py-20">
+          <span className="kicker">{t('public.about.kicker')}</span>
+          <h1 className="max-w-xl font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-[3.6rem]">{t('public.about.title')}</h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-gray-500">{t('public.about.lead')}</p>
         </div>
       </header>
 

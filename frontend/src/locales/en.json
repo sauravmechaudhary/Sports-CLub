@@ -329,8 +329,9 @@
       "bannerText": "Create an account and book a Beginner session this week."
     },
     "about": {
-      "title": "Seven historical martial arts, one club",
-      "lead": "Who we are, what we teach and who guides you, from your first class to free sparring.",
+      "kicker": "About us · Historical martial arts · Helsinki",
+      "title": "Seven sword arts. One community.",
+      "lead": "From longsword and rapier to saber, gekiken and wrestling. Meet the people, values and instructors behind the club, and see how you grow from Beginner to Advanced.",
       "storyKicker": "Since {{year}}",
       "storyTitle": "Our story",
       "story1": "Sports club started in {{year}}, when a group of friends began practising longsword in a school gym in Helsinki. The group grew, new instructors joined, and today we teach seven historical martial arts several times a week.",
@@ -359,13 +360,7 @@
       "bannerTitle": "Ready to try?",
       "bannerText": "Book your first Beginner training. Longsword is a great place to start.",
       "artsLabel": "What you can train",
-      "artsHint": "Click an art to read more about it.",
-      "stats": {
-        "disciplines": "Disciplines",
-        "levels": "Levels",
-        "instructors": "Instructors",
-        "founded": "Founded"
-      }
+      "artsHint": "Click an art to read more about it."
     },
     "contact": {
       "title": "Questions? Write to us",

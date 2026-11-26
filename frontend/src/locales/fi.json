@@ -329,8 +329,9 @@
       "bannerText": "Luo tili ja varaa aloittelijoiden treeni jo tällä viikolla."
     },
     "about": {
-      "title": "Seitsemän historiallista kamppailulajia, yksi seura",
-      "lead": "Keitä olemme, mitä opetamme ja ketkä sinua ohjaavat, ensimmäisestä treenistä vapaaseen otteluun.",
+      "kicker": "Meistä · Historialliset kamppailulajit · Helsinki",
+      "title": "Seitsemän miekkailutaitoa. Yksi yhteisö.",
+      "lead": "Pitkämiekasta ja rapiirista sapeliin, gekikeniin ja painiin. Tutustu seuran ihmisiin, arvoihin ja ohjaajiin, ja katso miten etenet aloittelijasta edistyneeksi.",
       "storyKicker": "Vuodesta {{year}}",
       "storyTitle": "Tarinamme",
       "story1": "Urheiluseura sai alkunsa vuonna {{year}}, kun joukko ystäviä alkoi harjoitella pitkämiekkaa helsinkiläisen koulun salilla. Ryhmä kasvoi, uusia ohjaajia tuli mukaan, ja nyt opetamme seitsemää historiallista kamppailulajia useita kertoja viikossa.",
@@ -359,13 +360,7 @@
       "bannerTitle": "Valmis kokeilemaan?",
       "bannerText": "Varaa ensimmäinen aloittelijoiden treenisi. Pitkämiekka on hyvä laji aloittaa.",
       "artsLabel": "Mitä voit treenata",
-      "artsHint": "Klikkaa lajia lukeaksesi siitä lisää.",
-      "stats": {
-        "disciplines": "Lajia",
-        "levels": "Tasoa",
-        "instructors": "Ohjaajaa",
-        "founded": "Perustettu"
-      }
+      "artsHint": "Klikkaa lajia lukeaksesi siitä lisää."
     },
     "contact": {
       "title": "Kysyttävää? Kirjoita meille",
