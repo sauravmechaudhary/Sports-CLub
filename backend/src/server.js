@@ -6,6 +6,8 @@ const express = require("express");
 const cors = require("cors");
 const supabase = require("./config/supabase");
 const adminRoutes = require("./routes/adminRoutes");
+const calendarRoutes = require("./routes/calendarRoutes");
+const catalogRoutes = require("./routes/catalogRoutes");
 const app = express();
 
 app.use(cors({
@@ -14,6 +16,8 @@ app.use(cors({
 
 app.use(express.json());
 app.use("/api/admin", adminRoutes);
+app.use("/api/calendar", calendarRoutes);
+app.use("/api", catalogRoutes);
 // Basic backend health check
 app.get("/", (req, res) => {
     res.json({
