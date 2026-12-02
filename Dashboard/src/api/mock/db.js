@@ -17,10 +17,28 @@ let db = null;
 function load() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : null;
+    return saved ? renameOldLevels(JSON.parse(saved)) : null;
   } catch {
     return null;
   }
+}
+
+// The club has three levels: Beginner, Intermediate and Advanced. Demo data saved before
+// that still has the old names; rename them so a reset isn't needed.
+const OLD_LEVEL_NAMES = {
+  "Beginner course": "Beginner",
+  Regular: "Intermediate",
+};
+const OLD_GROUP_NAMES = { "Longsword Regular": "Longsword Intermediate" };
+
+function renameOldLevels(saved) {
+  for (const level of saved.levels ?? []) {
+    level.name = OLD_LEVEL_NAMES[level.name] ?? level.name;
+  }
+  for (const group of saved.groups ?? []) {
+    group.name = OLD_GROUP_NAMES[group.name] ?? group.name;
+  }
+  return saved;
 }
 
 export function getDb() {

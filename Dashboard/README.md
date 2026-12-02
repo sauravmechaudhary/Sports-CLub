@@ -39,8 +39,11 @@ npm run dev          # http://localhost:5174
 ### Together with the public website
 
 The club's public website is the `frontend/` app next to this folder. Its "Log in" and
-"Join the club" buttons open this app's login pop-up, and after logging in people land
-here. "Back to home" in the pop-up goes back to the website. To try it, run both:
+"Join the club" buttons show this app's login box in a pop-up over the website (this app
+in an `<iframe>`; see [`src/lib/embed.js`](src/lib/embed.js) and
+`frontend/src/components/public/LoginPopup.jsx`). After logging in, the whole window
+moves here. "Back to home", Esc or a click outside the box close the pop-up. To try it,
+run both:
 
 ```bash
 cd frontend  && npm run dev   # website   http://localhost:5173
@@ -50,6 +53,14 @@ cd Dashboard && npm run dev   # dashboard http://localhost:5174
 The addresses are set with `VITE_SITE_URL` here (see [`.env.example`](.env.example)) and
 `VITE_DASHBOARD_URL` in `frontend/` (see `frontend/src/lib/authLinks.js`). The website
 passes its language along (`/login?lang=fi`), so the Dashboard opens in the same language.
+
+When putting both online:
+
+- Host them on the same site, e.g. `club.fi` and `dashboard.club.fi`. On two unrelated
+  domains, browsers keep the login made in the pop-up apart from the Dashboard's own page,
+  so people would have to log in twice.
+- Let the website show the Dashboard in a frame: send no `X-Frame-Options` header, and
+  `Content-Security-Policy: frame-ancestors <website address>` so no other site can.
 
 ### Login accounts (mock API)
 

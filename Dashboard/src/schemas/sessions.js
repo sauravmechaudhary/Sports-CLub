@@ -9,6 +9,7 @@ import {
   optionalDateField,
   optionalIdField,
   optionalText,
+  optionalTimeField,
   timeField,
 } from "./shared";
 
@@ -48,16 +49,27 @@ export const bulkAddSchema = z
     { path: ["to"], error: "rangeTooLong" },
   );
 
-/** Delete or cancel every session on the chosen weekdays (empty `to` = no end date). */
+/**
+ * Delete or cancel every session on the chosen weekdays (empty `to` = no end date).
+ * startTime / endTime (optional): only sessions that start at or after startTime and
+ * end by endTime.
+ */
 export const bulkRemoveSchema = z
   .object({
     weekdays: weekdaysField,
     classGroupId: optionalIdField,
+    startTime: optionalTimeField,
+    endTime: optionalTimeField,
     from: dateField,
     to: optionalDateField,
     mode: z.enum(BULK_REMOVE_MODES, { error: "required" }),
     endSchedule: checkboxField,
   })
+  .refine(
+    (values) =>
+      !values.startTime || !values.endTime || values.endTime > values.startTime,
+    { path: ["endTime"], error: "endAfterStart" },
+  )
   .refine((values) => !values.to || values.to >= values.from, {
     path: ["to"],
     error: "dateRange",

@@ -11,6 +11,12 @@ html {
   outline-color: theme("colors.brand.700");
 }
 
+/* Inside the public website's login pop-up (src/lib/embed.js): no page background, so
+   the website shows through around the login box. */
+html.in-popup body {
+  background: transparent;
+}
+
 /* FullCalendar ("classic" theme) in the club colours: navy-blue sessions with white
    text, today in light gold. See src/pages/calendar. */
 .ehms-calendar {

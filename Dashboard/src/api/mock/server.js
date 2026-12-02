@@ -1338,7 +1338,13 @@ route("POST", "/admin/sessions/bulk-add", ["ADMIN"], ({ db, viewer, body }) => {
   let created = 0;
   let skipped = 0;
   for (const weekday of weekdays) {
-    const slot = { weekday, startTime, endTime, validFrom: from, validUntil: to };
+    const slot = {
+      weekday,
+      startTime,
+      endTime,
+      validFrom: from,
+      validUntil: to,
+    };
     // Reuse an identical rule (e.g. the same form sent twice) instead of adding a copy.
     let rule = db.rules.find(
       (r) =>
@@ -1350,7 +1356,12 @@ route("POST", "/admin/sessions/bulk-add", ["ADMIN"], ({ db, viewer, body }) => {
         r.validUntil === to,
     );
     if (!rule) {
-      rule = { id: newId("rul"), classGroupId: group.id, ...slot, instructorId };
+      rule = {
+        id: newId("rul"),
+        classGroupId: group.id,
+        ...slot,
+        instructorId,
+      };
       db.rules.push(rule);
     }
     for (const occurrence of expandWeeklySlot(rule, from, to)) {
@@ -1393,8 +1404,9 @@ route("POST", "/admin/sessions/bulk-add", ["ADMIN"], ({ db, viewer, body }) => {
 
 /**
  * Deletes or cancels every session on the chosen weekdays from `from` to `to` (no `to`
- * = every later session), for one class group or all of them. With endSchedule those
- * dates are also taken out of the weekly times on those weekdays, so "Create sessions"
+ * = every later session), for one class group or all of them, optionally only between
+ * startTime and endTime. With endSchedule those dates are also taken out of the weekly
+ * times on those weekdays (and times), so "Create sessions"
  * doesn't bring the sessions back. With dryRun nothing changes; only the counts return.
  */
 route(
@@ -1415,6 +1427,23 @@ route(
       throw fieldError("classGroupId", "invalid");
     }
     if (to !== null && to < from) throw fieldError("to", "dateRange");
+    // Optional times ("HH:mm", Helsinki): only sessions and weekly times that start at
+    // or after startTime and end by endTime.
+    const startTime = body.startTime || null;
+    const endTime = body.endTime || null;
+    for (const [field, value] of [
+      ["startTime", startTime],
+      ["endTime", endTime],
+    ]) {
+      if (value !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+        throw fieldError(field, "time");
+      }
+    }
+    if (startTime && endTime && !(endTime > startTime)) {
+      throw fieldError("endTime", "endAfterStart");
+    }
+    const inTimes = (starts, ends) =>
+      (!startTime || starts >= startTime) && (!endTime || ends <= endTime);
 
     const start = clubTimeToUtc(from, "00:00").toISOString();
     const end = to && clubTimeToUtc(addDays(to, 1), "00:00").toISOString();
@@ -1425,13 +1454,17 @@ route(
         s.startsAt >= start &&
         (!end || s.startsAt < end) &&
         weekdays.has(sessionWeekday(s)) &&
+        inTimes(utcToClubTime(s.startsAt).time, utcToClubTime(s.endsAt).time) &&
         // Cancelling only changes sessions that aren't cancelled already.
         (mode === "delete" || s.status === "SCHEDULED"),
     );
     const rules = endSchedule
       ? db.rules.filter(
           (r) =>
-            inGroup(r) && weekdays.has(r.weekday) && ruleOverlaps(r, from, to),
+            inGroup(r) &&
+            weekdays.has(r.weekday) &&
+            inTimes(r.startTime, r.endTime) &&
+            ruleOverlaps(r, from, to),
         )
       : [];
     const counts = { sessions: sessions.length, rules: rules.length };
@@ -1451,7 +1484,16 @@ route(
       "session.bulkRemove",
       classGroupId ? "ClassGroup" : "ClassSession",
       classGroupId,
-      { weekdays: [...weekdays], from, to, mode, endSchedule, ...counts },
+      {
+        weekdays: [...weekdays],
+        startTime,
+        endTime,
+        from,
+        to,
+        mode,
+        endSchedule,
+        ...counts,
+      },
     );
     return counts;
   },

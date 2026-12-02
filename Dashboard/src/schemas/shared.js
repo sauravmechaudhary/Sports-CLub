@@ -62,6 +62,13 @@ export const timeField = z
   .string({ error: "required" })
   .regex(TIME_PATTERN, "time");
 
+/** Optional time ("HH:mm"): an empty field becomes null. */
+export const optionalTimeField = z
+  .string()
+  .optional()
+  .refine((value) => !value || TIME_PATTERN.test(value), "time")
+  .transform((value) => value || null);
+
 export const idField = z.string({ error: "required" }).min(1, "required");
 
 /** Optional select: "" (the "none" option) becomes null. */

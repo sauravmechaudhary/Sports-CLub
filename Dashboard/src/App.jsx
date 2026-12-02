@@ -1,9 +1,11 @@
-import { Navigate, Route, Routes } from "react-router";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { NotFound } from "@/components/ui/MessagePage";
+import { IN_POPUP, tellSite } from "@/lib/embed";
 import { AdminHubPage } from "@/pages/admin/AdminHubPage";
 import { AuditLogPage } from "@/pages/admin/AuditLogPage";
 import { DisciplinesPage } from "@/pages/admin/DisciplinesPage";
@@ -35,9 +37,6 @@ import { TeachingPage } from "@/pages/teaching/TeachingPage";
 export function App() {
   return (
     <Routes>
-      {/* The calendar is the home page. It sends visitors who aren't logged in to /login. */}
-      <Route index element={<Navigate to="/calendar" replace />} />
-
       {/* Public pages */}
       <Route element={<AuthLayout />}>
         <Route path="login" element={<LoginPage />} />
@@ -48,39 +47,59 @@ export function App() {
         <Route path="privacy" element={<PrivacyPage />} />
       </Route>
 
-      {/* Pages that require login */}
-      <Route
-        element={
-          <RequireAuth>
-            <AppLayout />
-          </RequireAuth>
-        }
-      >
-        <Route path="calendar" element={<CalendarPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route element={<RequireAuth roles={["INSTRUCTOR"]} />}>
-          <Route path="teaching" element={<TeachingPage />} />
-        </Route>
-        <Route element={<RequireAuth roles={["INSTRUCTOR", "ADMIN"]} />}>
-          <Route path="teaching/:groupId" element={<ParticipantsPage />} />
-        </Route>
-        <Route path="admin" element={<RequireAuth roles={["ADMIN"]} />}>
-          <Route index element={<AdminHubPage />} />
-          <Route path="people" element={<PeoplePage />} />
-          <Route path="people/new" element={<NewPersonPage />} />
-          <Route path="people/:id" element={<PersonPage />} />
-          <Route path="groups" element={<GroupsPage />} />
-          <Route path="groups/new" element={<NewGroupPage />} />
-          <Route path="groups/:id" element={<GroupPage />} />
-          <Route path="sessions" element={<SessionsPage />} />
-          <Route path="sessions/:id" element={<SessionPage />} />
-          <Route path="disciplines" element={<DisciplinesPage />} />
-          <Route path="levels" element={<LevelsPage />} />
-          <Route path="export" element={<ExportPage />} />
-          <Route path="audit-log" element={<AuditLogPage />} />
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Route>
+      {IN_POPUP ? (
+        // Inside the website's login pop-up (lib/embed.js) only the pages above open.
+        // Any other page, e.g. the calendar after logging in, opens in the whole window.
+        <Route path="*" element={<LeavePopup />} />
+      ) : (
+        <>
+          {/* The calendar is the home page. It sends visitors who aren't logged in to /login. */}
+          <Route index element={<Navigate to="/calendar" replace />} />
+
+          {/* Pages that require login */}
+          <Route
+            element={
+              <RequireAuth>
+                <AppLayout />
+              </RequireAuth>
+            }
+          >
+            <Route path="calendar" element={<CalendarPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route element={<RequireAuth roles={["INSTRUCTOR"]} />}>
+              <Route path="teaching" element={<TeachingPage />} />
+            </Route>
+            <Route element={<RequireAuth roles={["INSTRUCTOR", "ADMIN"]} />}>
+              <Route path="teaching/:groupId" element={<ParticipantsPage />} />
+            </Route>
+            <Route path="admin" element={<RequireAuth roles={["ADMIN"]} />}>
+              <Route index element={<AdminHubPage />} />
+              <Route path="people" element={<PeoplePage />} />
+              <Route path="people/new" element={<NewPersonPage />} />
+              <Route path="people/:id" element={<PersonPage />} />
+              <Route path="groups" element={<GroupsPage />} />
+              <Route path="groups/new" element={<NewGroupPage />} />
+              <Route path="groups/:id" element={<GroupPage />} />
+              <Route path="sessions" element={<SessionsPage />} />
+              <Route path="sessions/:id" element={<SessionPage />} />
+              <Route path="disciplines" element={<DisciplinesPage />} />
+              <Route path="levels" element={<LevelsPage />} />
+              <Route path="export" element={<ExportPage />} />
+              <Route path="audit-log" element={<AuditLogPage />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </>
+      )}
     </Routes>
   );
+}
+
+/** Pop-up mode: asks the website to open this page of the Dashboard in the whole window. */
+function LeavePopup() {
+  const { pathname, search, hash } = useLocation();
+  useEffect(() => {
+    tellSite({ type: "open", path: pathname + search + hash });
+  }, [pathname, search, hash]);
+  return null;
 }
