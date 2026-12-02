@@ -1,6 +1,26 @@
 const express = require("express");
 const requireAdmin = require("../middleware/requireAdmin");
-const { listGroups } = require("../controllers/groupsController");
+
+const {
+    listGroups,
+    getGroup
+} = require("../controllers/groupsController");
+
+const {
+    createGroup,
+    updateGroup,
+    deleteGroup,
+    addInstructor,
+    removeInstructor,
+    addSchedule,
+    removeSchedule
+} = require("../controllers/groupManagementController");
+
+const {
+    listEnrollable,
+    enrollMembers,
+    unenrollMembers
+} = require("../controllers/enrollmentsController");
 
 const {
     createPerson,
@@ -18,10 +38,13 @@ const {
     anonymizePerson
 } = require("../controllers/peopleController");
 
+const {
+    generateSessions
+} = require("../controllers/sessionGenerationController");
+
 const router = express.Router();
 
-// Protected admin test endpoint
-// Return the currently authenticated administrator.
+// Currently authenticated administrator
 router.get("/me", requireAdmin, (req, res) => {
     res.json({
         id: req.user.id,
@@ -32,7 +55,7 @@ router.get("/me", requireAdmin, (req, res) => {
     });
 });
 
-// People management - read-only endpoints
+// People management
 router.get("/people/pending-count", requireAdmin, pendingCount);
 router.get("/people", requireAdmin, listPeople);
 router.get("/instructors", requireAdmin, listInstructors);
@@ -43,10 +66,69 @@ router.post("/people/:id/approve", requireAdmin, approvePerson);
 router.post("/people/:id/pause", requireAdmin, pausePerson);
 router.post("/people/:id/reactivate", requireAdmin, reactivatePerson);
 router.post("/people/:id/remove", requireAdmin, removePerson);
-router.post("/people/:id/anonymize", requireAdmin, anonymizePerson);
 router.post("/people/:id/password-link", requireAdmin, sendPasswordLink);
+router.post("/people/:id/anonymize", requireAdmin, anonymizePerson);
 router.post("/people", requireAdmin, createPerson);
+
 // Class groups management
 router.get("/groups", requireAdmin, listGroups);
+router.get("/groups/:id", requireAdmin, getGroup);
+router.post("/groups", requireAdmin, createGroup);
+router.patch("/groups/:id", requireAdmin, updateGroup);
+router.delete("/groups/:id", requireAdmin, deleteGroup);
+
+// Instructor management
+router.post(
+    "/groups/:id/instructors",
+    requireAdmin,
+    addInstructor
+);
+
+router.delete(
+    "/groups/:id/instructors/:instructorId",
+    requireAdmin,
+    removeInstructor
+);
+
+// Weekly schedule management
+router.post(
+    "/groups/:id/schedule",
+    requireAdmin,
+    addSchedule
+);
+
+router.delete(
+    "/groups/:id/schedule/:ruleId",
+    requireAdmin,
+    removeSchedule
+);
+
+// Session generation
+router.post(
+    "/groups/:id/sessions/generate",
+    requireAdmin,
+    generateSessions
+);
+
+// Participant management
+router.get(
+    "/groups/:id/enrollable",
+    requireAdmin,
+    listEnrollable
+);
+
+// Add participants
+router.post(
+    "/groups/:id/enrollments",
+    requireAdmin,
+    enrollMembers
+);
+
+// Remove participants
+router.post(
+    "/groups/:id/enrollments/remove",
+    requireAdmin,
+    unenrollMembers
+);
 
 module.exports = router;

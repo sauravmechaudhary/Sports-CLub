@@ -96,6 +96,7 @@
     "weekdayRequired": "Valitse vähintään yksi viikonpäivä.",
     "selectAtLeastOne": "Valitse vähintään yksi henkilö.",
     "notAnInstructor": "Valitse aktiivinen ohjaaja.",
+    "scheduleAlreadyExists": "Tämä viikkoaikataulu on jo olemassa.",
     "notGroupInstructor": "Oletusohjaajan täytyy olla tämän ryhmän ohjaaja."
   },
   "Auth": {

@@ -429,10 +429,66 @@ async function updatePerson(req, res) {
             }
         }
 
-        const { error: updateError } = await supabase
-            .from("profiles")
-            .update(updates)
-            .eq("id", id);
+        const emailChanged =
+    updates.email && updates.email !== person.email;
+
+let previousAuthEmail = null;
+
+if (emailChanged) {
+    const { data: authData, error: authLookupError } =
+        await supabase.auth.admin.getUserById(id);
+
+    if (authLookupError) throw authLookupError;
+
+    previousAuthEmail = authData.user?.email;
+
+    if (!previousAuthEmail) {
+        return sendError(res, 500, "serverError");
+    }
+
+    const { error: authUpdateError } =
+        await supabase.auth.admin.updateUserById(id, {
+            email: updates.email
+        });
+
+    if (authUpdateError) {
+        if (
+            authUpdateError.code === "email_exists" ||
+            authUpdateError.code === "user_already_exists"
+        ) {
+            return res.status(422).json({
+                error: "validation",
+                fieldErrors: {
+                    email: ["emailTaken"]
+                }
+            });
+        }
+
+        throw authUpdateError;
+    }
+}
+
+const { error: updateError } = await supabase
+    .from("profiles")
+    .update(updates)
+    .eq("id", id);
+
+if (updateError && emailChanged) {
+    const { error: rollbackError } =
+        await supabase.auth.admin.updateUserById(id, {
+            email: previousAuthEmail
+        });
+
+    if (rollbackError) {
+        console.error(
+            "Email rollback failed for user:",
+            id,
+            rollbackError.message
+        );
+
+        return sendError(res, 500, "serverError");
+    }
+}
 
         if (updateError) {
             if (updateError.code === "23505") {
@@ -555,7 +611,7 @@ async function approvePerson(req, res) {
 
         const { data: person, error: lookupError } = await supabase
             .from("profiles")
-            .select("id, status, approved_at")
+            .select("id, status, approved_at, email")
             .eq("id", id)
             .maybeSingle();
 
@@ -630,7 +686,10 @@ async function pausePerson(req, res) {
 
         const { error: updateError } = await supabase
             .from("profiles")
-            .update({ status: "PAUSED" })
+            .update({
+    status: "PAUSED",
+    sessions_valid_after: new Date().toISOString()
+})
             .eq("id", id);
 
         if (updateError) throw updateError;
@@ -681,15 +740,21 @@ async function reactivatePerson(req, res) {
         if (!["PAUSED", "REMOVED"].includes(person.status)) {
             return sendError(res, 409, "invalidStatusChange");
         }
+        if (
+    person.email === `removed-${id}@anonymized.invalid`
+) {
+    return sendError(res, 409, "isAnonymized");
+}
 
         const approvedAt = person.approved_at || new Date().toISOString();
 
         const { error: updateError } = await supabase
             .from("profiles")
             .update({
-                status: "ACTIVE",
-                approved_at: approvedAt
-            })
+    status: "ACTIVE",
+    approved_at: approvedAt,
+    sessions_valid_after: new Date().toISOString()
+})
             .eq("id", id);
 
         if (updateError) throw updateError;
@@ -743,7 +808,10 @@ async function removePerson(req, res) {
 
         const { error: updateError } = await supabase
             .from("profiles")
-            .update({ status: "REMOVED" })
+            .update({
+    status: "REMOVED",
+    sessions_valid_after: new Date().toISOString()
+})
             .eq("id", id);
 
         if (updateError) throw updateError;

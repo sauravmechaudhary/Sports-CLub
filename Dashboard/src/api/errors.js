@@ -22,6 +22,7 @@ const ERROR_MESSAGES = {
   disciplineInUse: "Admin.disciplines.inUse",
   levelInUse: "Admin.levels.inUse",
   noSchedule: "Admin.groups.noSchedule",
+  scheduleAlreadyExists: "Validation.scheduleAlreadyExists",
   sessionNotFound: "Admin.sessions.notFound",
 };
 

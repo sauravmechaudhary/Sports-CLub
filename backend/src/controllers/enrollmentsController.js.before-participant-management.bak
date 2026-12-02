@@ -1,0 +1,105 @@
+const supabase = require("../config/supabase");
+
+function isUuid(value) {
+    return typeof value === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+// GET /api/admin/groups/:id/enrollable
+async function listEnrollable(req, res) {
+    try {
+        const { id } = req.params;
+
+        if (!isUuid(id)) {
+            return res.status(404).json({
+                error: "groupNotFound"
+            });
+        }
+
+        // Verify that the class group exists
+        const { data: group, error: groupError } =
+            await supabase
+                .from("class_groups")
+                .select("id")
+                .eq("id", id)
+                .maybeSingle();
+
+        if (groupError) throw groupError;
+
+        if (!group) {
+            return res.status(404).json({
+                error: "groupNotFound"
+            });
+        }
+
+        // Fetch eligible people and existing assignments
+        const [
+            peopleResult,
+            enrollmentsResult,
+            instructorsResult
+        ] = await Promise.all([
+            supabase
+                .from("profiles")
+                .select("id, first_name, last_name, role")
+                .eq("status", "ACTIVE")
+                .in("role", ["MEMBER", "INSTRUCTOR"]),
+
+            supabase
+                .from("enrollments")
+                .select("member_id")
+                .eq("class_group_id", id),
+
+            supabase
+                .from("group_instructors")
+                .select("instructor_id")
+                .eq("class_group_id", id)
+        ]);
+
+        for (const result of [
+            peopleResult,
+            enrollmentsResult,
+            instructorsResult
+        ]) {
+            if (result.error) throw result.error;
+        }
+
+        // Exclude existing participants and instructors
+        const excludedIds = new Set([
+            ...enrollmentsResult.data.map(
+                (item) => item.member_id
+            ),
+            ...instructorsResult.data.map(
+                (item) => item.instructor_id
+            )
+        ]);
+
+        const people = peopleResult.data
+            .filter((person) => !excludedIds.has(person.id))
+            .map((person) => ({
+                id: person.id,
+                firstName: person.first_name,
+                lastName: person.last_name,
+                role: person.role
+            }))
+            .sort((a, b) =>
+                a.lastName.localeCompare(b.lastName, "fi") ||
+                a.firstName.localeCompare(b.firstName, "fi")
+            );
+
+        return res.json(people);
+
+    } catch (error) {
+        console.error(
+            "List enrollable people error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            error: "serverError"
+        });
+    }
+}
+
+module.exports = {
+    listEnrollable
+};
