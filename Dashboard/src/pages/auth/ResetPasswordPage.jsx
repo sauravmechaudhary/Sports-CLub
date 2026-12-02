@@ -1,33 +1,66 @@
-import { useNavigate, useSearchParams } from "react-router";
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { useTranslations } from "use-intl";
 
-import { authApi } from "@/api/endpoints";
+import { supabase } from "@/lib/supabase";
 import { PasswordField } from "@/components/form/fields";
 import { Form, FormMessage, SubmitButton } from "@/components/form/Form";
 import { LinkButton } from "@/components/ui/Button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { resetPasswordSchema } from "@/schemas/auth";
 
-/** Opened from the emailed link: /reset-password?token=… */
 export function ResetPasswordPage() {
   const t = useTranslations("Auth.reset");
   const tSignup = useTranslations("Auth.signup");
   usePageTitle(t("title"));
-  const [params] = useSearchParams();
+
   const navigate = useNavigate();
-  const token = params.get("token");
+  const [sessionReady, setSessionReady] = useState(false);
+  const [validSession, setValidSession] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function checkSession() {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (mounted) {
+        setValidSession(!error && Boolean(data.session));
+        setSessionReady(true);
+      }
+    }
+
+    checkSession();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   async function handleSubmit(values) {
-    await authApi.resetPassword(values);
+    const { error } = await supabase.auth.updateUser({
+      password: values.password,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    await supabase.auth.signOut();
     navigate("/login?passwordSet=1", { replace: true });
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-display text-3xl font-bold uppercase tracking-wide">{t("title")}</h1>
-      {token ? (
+      <h1 className="font-display text-3xl font-bold uppercase tracking-wide">
+        {t("title")}
+      </h1>
+
+      {!sessionReady ? (
+        <p>Verifying your password link...</p>
+      ) : validSession ? (
         <Form action={handleSubmit} schema={resetPasswordSchema}>
-          <input type="hidden" name="token" value={token} />
           <PasswordField
             name="password"
             label={t("password")}
@@ -46,7 +79,9 @@ export function ResetPasswordPage() {
       ) : (
         <>
           <FormMessage tone="error">{t("missingToken")}</FormMessage>
-          <LinkButton href="/forgot-password">{t("requestNew")}</LinkButton>
+          <LinkButton href="/forgot-password">
+            {t("requestNew")}
+          </LinkButton>
         </>
       )}
     </div>

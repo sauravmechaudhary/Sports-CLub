@@ -35,7 +35,6 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(1, "required"),
     password: passwordField,
     confirmPassword: z.string(),
   })

@@ -7,8 +7,16 @@ import {
   useState,
 } from "react";
 
-import { getToken, onUnauthorized, setToken } from "@/api/client";
+import {
+  getToken,
+  onUnauthorized,
+  setToken,
+  USE_MOCK,
+  request,
+} from "@/api/client";
+
 import { authApi } from "@/api/endpoints";
+import { supabase } from "@/lib/supabase";
 
 const AuthContext = createContext(null);
 
@@ -23,31 +31,75 @@ const AuthContext = createContext(null);
  */
 export function AuthProvider({ children }) {
   const [state, setState] = useState({
-    status: getToken() ? "loading" : "ready",
+    status: USE_MOCK ? (getToken() ? "loading" : "ready") : "loading",
     user: null,
     sessionExpired: false,
     logoutRedirect: null,
   });
 
   useEffect(() => {
-    if (!getToken()) return;
-    authApi.me().then(
-      (user) =>
+  let mounted = true;
+
+  async function restoreSession() {
+    try {
+      if (USE_MOCK) {
+        if (!getToken()) return;
+
+        const user = await authApi.me();
+
+        if (mounted) {
+          setState({
+            status: "ready",
+            user,
+            sessionExpired: false,
+            logoutRedirect: null,
+          });
+        }
+
+        return;
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        if (mounted) {
+          setState((s) => ({ ...s, status: "ready" }));
+        }
+        return;
+      }
+
+      const user = await request("GET", "/admin/me");
+
+      if (mounted) {
         setState({
           status: "ready",
           user,
           sessionExpired: false,
           logoutRedirect: null,
-        }),
-      () =>
+        });
+      }
+        } catch (error) {
+      // A 403 means the user is authenticated but is not an administrator.
+      // Keep their Supabase session so they can complete password setup.
+      if (mounted) {
         setState({
           status: "ready",
           user: null,
           sessionExpired: false,
           logoutRedirect: null,
-        }),
-    );
-  }, []);
+        });
+      }
+    }
+  }
+
+  restoreSession();
+
+  return () => {
+    mounted = false;
+  };
+}, []);
 
   // Any request answered with 401 (e.g. the password was changed on another device).
   useEffect(
@@ -64,40 +116,72 @@ export function AuthProvider({ children }) {
   );
 
   const login = useCallback(async (credentials) => {
+  if (USE_MOCK) {
     const { token, user } = await authApi.login(credentials);
     setToken(token);
+
     setState({
       status: "ready",
       user,
       sessionExpired: false,
       logoutRedirect: null,
     });
+
     return user;
-  }, []);
+  }
+
+  const { error } = await supabase.auth.signInWithPassword(credentials);
+
+  if (error) {
+    throw error;
+  }
+
+  try {
+    const user = await request("GET", "/admin/me");
+
+    setState({
+      status: "ready",
+      user,
+      sessionExpired: false,
+      logoutRedirect: null,
+    });
+
+    return user;
+  } catch (error) {
+    await supabase.auth.signOut();
+    throw error;
+  }
+}, []);
 
   /**
    * Forgets the login in this browser and goes to `redirectTo`.
    * skipApi: the API already ended the session (e.g. after a password change).
    */
   const logout = useCallback(
-    async ({ skipApi = false, redirectTo = "/login" } = {}) => {
+  async ({ skipApi = false, redirectTo = "/login" } = {}) => {
+    if (USE_MOCK) {
       if (!skipApi) {
         try {
           await authApi.logout();
         } catch {
-          // Logging out locally is what matters; the token expires on the server anyway.
+          // Local logout still proceeds.
         }
       }
+
       setToken(null);
-      setState({
-        status: "ready",
-        user: null,
-        sessionExpired: false,
-        logoutRedirect: redirectTo,
-      });
-    },
-    [],
-  );
+    } else {
+      await supabase.auth.signOut();
+    }
+
+    setState({
+      status: "ready",
+      user: null,
+      sessionExpired: false,
+      logoutRedirect: redirectTo,
+    });
+  },
+  [],
+);
 
   const value = useMemo(
     () => ({ ...state, login, logout }),

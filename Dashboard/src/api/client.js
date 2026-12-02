@@ -1,10 +1,4 @@
-/**
- * The one place that talks to the backend. Everything goes through request(), which
- * adds the login token, sends JSON and turns error responses into an ApiError.
- *
- * With VITE_USE_MOCK=true (the default) requests go to the in-browser mock API in
- * ./mock instead of the network, so the app works without a backend.
- */
+import { supabase } from "@/lib/supabase";
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
@@ -70,7 +64,9 @@ function buildPath(path, query) {
  */
 export async function request(method, path, { query, body, raw } = {}) {
   const url = buildPath(path, query);
-  const token = getToken();
+  const token = USE_MOCK
+  ? getToken()
+  : (await supabase.auth.getSession()).data.session?.access_token ?? null;
   const headers = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -94,9 +90,14 @@ export async function request(method, path, { query, body, raw } = {}) {
   }
 
   if (response.status === 401 && token) {
+  if (USE_MOCK) {
     setToken(null);
-    unauthorizedListeners.forEach((listener) => listener());
+  } else {
+    await supabase.auth.signOut();
   }
+
+  unauthorizedListeners.forEach((listener) => listener());
+}
 
   if (!response.ok) {
     let data = null;

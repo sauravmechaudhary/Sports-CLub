@@ -19,11 +19,14 @@ const {
 const router = express.Router();
 
 // Protected admin test endpoint
-router.get("/test", requireAdmin, (req, res) => {
+// Return the currently authenticated administrator.
+router.get("/me", requireAdmin, (req, res) => {
     res.json({
-        success: true,
-        message: "Admin authentication successful!",
-        user: req.user
+        id: req.user.id,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        email: req.user.email,
+        role: req.user.role
     });
 });
 
