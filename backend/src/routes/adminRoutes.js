@@ -2,6 +2,7 @@ const express = require("express");
 const requireAdmin = require("../middleware/requireAdmin");
 
 const {
+    createPerson,
     listPeople,
     pendingCount,
     listInstructors,
@@ -43,5 +44,6 @@ router.post("/people/:id/reactivate", requireAdmin, reactivatePerson);
 router.post("/people/:id/remove", requireAdmin, removePerson);
 router.post("/people/:id/anonymize", requireAdmin, anonymizePerson);
 router.post("/people/:id/password-link", requireAdmin, sendPasswordLink);
+router.post("/people", requireAdmin, createPerson);
 
 module.exports = router;
