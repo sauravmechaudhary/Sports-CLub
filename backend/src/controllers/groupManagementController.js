@@ -382,40 +382,31 @@ async function addInstructor(req, res) {
             });
         }
 
-        const { data: group, error: groupError } =
-            await supabase
-                .from("class_groups")
-                .select("id, name")
-                .eq("id", id)
-                .maybeSingle();
+        // Assign instructor and remove any enrollment atomically
+        const { data, error } = await supabase.rpc(
+            "assign_group_instructor",
+            {
+                p_group_id: id,
+                p_instructor_id: instructorId,
+                p_actor_id: req.user.id
+            }
+        );
 
-        if (groupError) throw groupError;
+        if (error) throw error;
 
-        if (!group) {
+        if (data?.error === "forbidden") {
+            return res.status(403).json({
+                error: "forbidden"
+            });
+        }
+
+        if (data?.error === "groupNotFound") {
             return res.status(404).json({
                 error: "groupNotFound"
             });
         }
 
-        const { data: instructor, error: instructorError } =
-            await supabase
-                .from("profiles")
-                .select("id, role, status")
-                .eq("id", instructorId)
-                .maybeSingle();
-
-        if (instructorError) throw instructorError;
-        console.log("Instructor assignment diagnostic:", {
-    instructorId,
-    instructor,
-    instructorError
-});
-
-        if (
-            !instructor ||
-            instructor.role !== "INSTRUCTOR" ||
-            instructor.status !== "ACTIVE"
-        ) {
+        if (data?.error === "notAnInstructor") {
             return res.status(422).json({
                 error: "validation",
                 fieldErrors: {
@@ -424,56 +415,26 @@ async function addInstructor(req, res) {
             });
         }
 
-        const { data: existing, error: existingError } =
-            await supabase
-                .from("group_instructors")
-                .select("id")
-                .eq("class_group_id", id)
-                .eq("instructor_id", instructorId)
-                .maybeSingle();
-
-        if (existingError) throw existingError;
-
-        if (existing) {
-            return res.status(409).json({
-                error: "instructorAlreadyAssigned"
-            });
+        if (data?.success !== true) {
+            throw new Error(
+                "Invalid instructor assignment response"
+            );
         }
-
-        const { error } = await supabase
-            .from("group_instructors")
-            .insert({
-                class_group_id: id,
-                instructor_id: instructorId
-            });
-
-        if (error) {
-            if (error.code === "23505") {
-                return res.status(409).json({
-                    error: "instructorAlreadyAssigned"
-                });
-            }
-
-            throw error;
-        }
-
-        await writeAudit(
-            req,
-            "classGroup.instructor.add",
-            id,
-            { instructorId }
-        );
 
         return res.status(204).send();
 
     } catch (error) {
-        console.error("Add instructor error:", error.message);
+        console.error(
+            "Add instructor error:",
+            error.message
+        );
 
         return res.status(500).json({
             error: "serverError"
         });
     }
 }
+
 // DELETE /api/admin/groups/:id/instructors/:instructorId
 async function removeInstructor(req, res) {
     try {

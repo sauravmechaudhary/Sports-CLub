@@ -131,4 +131,58 @@ router.post(
     unenrollMembers
 );
 
+
+const {
+    listSessions,
+    getSession,
+    updateSession,
+    cancelSession,
+    restoreSession
+} = require("../controllers/sessionsController");
+
+
+router.get(
+    "/sessions",
+    requireAdmin,
+    listSessions
+);
+
+
+router.get(
+    "/sessions/:id",
+    requireAdmin,
+    getSession
+);
+
+
+router.patch(
+    "/sessions/:id",
+    requireAdmin,
+    updateSession
+);
+
+
+router.post(
+    "/sessions/:id/cancel",
+    requireAdmin,
+    cancelSession
+);
+
+router.post(
+    "/sessions/:id/restore",
+    requireAdmin,
+    restoreSession
+);
+
+
+const {
+    bulkAddSessions
+} = require("../controllers/bulkSessionsController");
+
+router.post(
+    "/sessions/bulk-add",
+    requireAdmin,
+    bulkAddSessions
+);
+
 module.exports = router;
