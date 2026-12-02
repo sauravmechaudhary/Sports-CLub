@@ -154,13 +154,13 @@ Response, sorted by start time (the shape FullCalendar uses):
 [
   {
     "id": "ses_1",
-    "title": "Longsword Regular",
+    "title": "Longsword Intermediate",
     "start": "2026-11-17T16:00:00.000Z",
     "end": "2026-11-17T18:00:00.000Z",
     "extendedProps": {
       "classGroupId": "grp_1",
       "discipline": "German Longsword",
-      "level": "Regular",
+      "level": "Intermediate",
       "instructor": "Mikko Virtanen",
       "location": "Suvilahdenkatu 10, Helsinki",
       "status": "SCHEDULED",
@@ -320,12 +320,15 @@ and a session's weekday is that of its start in Helsinki time.
   overlapping time are skipped and counted in `skipped`, so sending it twice creates
   nothing new. The instructor must teach the group (else 422 `notGroupInstructor`).
   Audit action `session.bulkAdd` on the `ClassGroup`.
-- **Bulk remove** body: `{ weekdays: number[], classGroupId|null, from, to|null, mode: "delete"|"cancel", endSchedule: boolean, dryRun?: boolean }`.
+- **Bulk remove** body: `{ weekdays: number[], classGroupId|null, startTime|null, endTime|null, from, to|null, mode: "delete"|"cancel", endSchedule: boolean, dryRun?: boolean }`.
   Matches the sessions on those weekdays from `from` to `to` (`to: null` = every later
-  session), in one group or (`classGroupId: null`) all groups. `delete` removes them,
+  session), in one group or (`classGroupId: null`) all groups. `startTime` / `endTime`
+  ("HH:mm", Helsinki, both optional) narrow it to sessions that start at or after
+  `startTime` and end by `endTime` (if both are given, `endTime` must be later, else 422
+  `endAfterStart`). `delete` removes them,
   `cancel` sets `SCHEDULED` ones to `CANCELLED`. With `endSchedule` the dates `from`–`to`
-  are also taken out of the weekly rules on those weekdays (a rule is shortened, split in
-  two around the gap, or deleted), so generating sessions again won't recreate them.
+  are also taken out of the weekly rules on those weekdays, and within those times
+  (a rule is shortened, split in two around the gap, or deleted), so generating sessions again won't recreate them.
   The response counts the matched sessions and weekly rules. With `dryRun: true` nothing
   changes; the frontend uses it to ask the admin to confirm the numbers first.
   Audit action `session.bulkRemove`.

@@ -123,8 +123,9 @@ function AddForm({ groups, defaultWeekdays, onChanged }) {
   const today = todayInClubTime();
   const [groupId, setGroupId] = useState("");
   // Only the chosen group's own instructors can be its default instructor (see API.md).
-  const instructors = (groups.find((g) => g.id === groupId)?.instructors ?? [])
-    .map((i) => ({ value: i.id, label: fullName(i) }));
+  const instructors = (
+    groups.find((g) => g.id === groupId)?.instructors ?? []
+  ).map((i) => ({ value: i.id, label: fullName(i) }));
 
   async function handleAdd(values) {
     const counts = await sessionsApi.bulkAdd(values);
@@ -217,10 +218,12 @@ function RemoveForm({ groups, defaultWeekdays, onChanged }) {
         tDay(day),
       ),
     );
+    // With times chosen: "Delete 8 sessions on Wednesday, 18:00–19:30?"
+    const time = timeText(values, t);
     const isDelete = values.mode === "delete";
     const question = t(isDelete ? "deleteConfirm" : "cancelConfirm", {
       ...preview,
-      weekdays,
+      weekdays: time ? `${weekdays}, ${time}` : weekdays,
     });
     if (!window.confirm(question)) return undefined;
 
@@ -244,6 +247,18 @@ function RemoveForm({ groups, defaultWeekdays, onChanged }) {
         placeholder={t("allGroups")}
       />
       <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          name="startTime"
+          type="time"
+          label={t("startTime")}
+          hint={t("startTimeHint")}
+        />
+        <TextField
+          name="endTime"
+          type="time"
+          label={t("endTime")}
+          hint={t("endTimeHint")}
+        />
         <TextField
           name="from"
           type="date"
@@ -281,4 +296,14 @@ function RemoveForm({ groups, defaultWeekdays, onChanged }) {
       </div>
     </Form>
   );
+}
+
+/** The chosen times as text ("18:00–19:30", "from 18:00", "until 19:30"), or "". */
+function timeText({ startTime, endTime }, t) {
+  if (startTime && endTime) {
+    return t("timeBetween", { start: startTime, end: endTime });
+  }
+  if (startTime) return t("timeFrom", { start: startTime });
+  if (endTime) return t("timeUntil", { end: endTime });
+  return "";
 }

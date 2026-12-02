@@ -1,9 +1,11 @@
 import { ArrowLeft } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useTranslations } from "use-intl";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { cx } from "@/lib/cx";
+import { IN_POPUP, tellSite } from "@/lib/embed";
 import { SITE_URL } from "@/lib/site";
 
 // Heights of the level bars (Beginner → Advanced), in pixels.
@@ -19,19 +21,60 @@ const TABS = [
  * The login pop-up, styled like the public website's (frontend/): "Back to home" and
  * the language switch above a two-part box, the club panel with the sword photo on the
  * left and the page (log in, create account, forgot password, …) on the right.
- * The public website's "Log in" and "Join the club" buttons open this.
+ * The public website's "Log in" and "Join the club" buttons show this in a pop-up over
+ * the website (pop-up mode, see lib/embed.js): there the page is see-through around the
+ * box, and "Back to home", Esc or a click outside the box close the pop-up.
  */
 export function AuthLayout() {
   const t = useTranslations("Auth.layout");
   const { pathname } = useLocation();
   const showTabs = TABS.some((tab) => tab.href === pathname);
+  const pressedOutside = useRef(false);
+
+  // Pop-up mode: the website shows the pop-up once it is drawn, and Esc closes it.
+  useEffect(() => {
+    if (!IN_POPUP) return undefined;
+    tellSite({ type: "ready" });
+    const onKey = (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented)
+        tellSite({ type: "close" });
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Pop-up mode: a click on the dark area (the elements marked data-outside) closes it.
+  // Only when the press started there too, so selecting text in a field and letting go
+  // outside the box doesn't close it.
+  const isOutside = (target) =>
+    target instanceof Element && target.hasAttribute("data-outside");
+  const outsideClicks = IN_POPUP && {
+    onPointerDown: (event) => {
+      pressedOutside.current = isOutside(event.target);
+    },
+    onClick: (event) => {
+      if (pressedOutside.current && isOutside(event.target))
+        tellSite({ type: "close" });
+    },
+  };
 
   return (
-    <div className="min-h-dvh bg-navy px-3 py-3 sm:px-4 sm:py-6">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
+    <div
+      data-outside
+      {...outsideClicks}
+      className={cx(
+        "min-h-dvh px-3 py-3 sm:px-4 sm:py-6",
+        !IN_POPUP && "bg-navy",
+      )}
+    >
+      <div data-outside className="mx-auto max-w-5xl">
+        <div
+          data-outside
+          className="mb-3 flex items-center justify-between gap-3 sm:mb-4"
+        >
           <a
             href={SITE_URL}
+            onClick={goHome}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft aria-hidden className="size-4" />
@@ -75,6 +118,16 @@ export function AuthLayout() {
   );
 }
 
+/**
+ * Links to the website's Home. In pop-up mode they ask the website to close the pop-up
+ * and show Home, instead of loading the website inside the pop-up.
+ */
+function goHome(event) {
+  if (!IN_POPUP) return;
+  event.preventDefault();
+  tellSite({ type: "close", home: true });
+}
+
 /** Left half: club name, short intro and the three levels, over the sword photo. */
 function ClubPanel() {
   const t = useTranslations("Auth.layout");
@@ -103,7 +156,11 @@ function ClubPanel() {
             {t("eyebrow")}
           </p>
           <p className="mb-3 mt-2 font-display text-[2.6rem] font-bold uppercase leading-[0.95] sm:text-6xl">
-            <a href={SITE_URL} className="hover:text-brand-500">
+            <a
+              href={SITE_URL}
+              onClick={goHome}
+              className="hover:text-brand-500"
+            >
               {t("brand")}
             </a>
           </p>

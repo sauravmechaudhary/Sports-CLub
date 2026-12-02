@@ -11,6 +11,7 @@ import LanguageSwitch from '../LanguageSwitch.jsx';
 import { Logo } from '../Logo.jsx';
 import { CLUB } from '../../data/clubInfo.js';
 import { useAuthLink } from '../../lib/authLinks.js';
+import LoginPopup from './LoginPopup.jsx';
 
 // Small line icons (stroke uses the text color)
 const ICONS = {
@@ -164,6 +165,9 @@ export default function PublicLayout() {
         </div>
         <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-gray-400 sm:px-6">© {new Date().getFullYear()} {t('brand')}</p>
       </footer>
+
+      {/* Log in / Join the club pop-up (opens with ?auth=login or ?auth=signup) */}
+      <LoginPopup />
     </div>
   );
 }

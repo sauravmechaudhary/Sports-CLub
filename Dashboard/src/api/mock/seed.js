@@ -25,8 +25,8 @@ const DISCIPLINES = [
 ];
 
 const LEVELS = [
-  ["Beginner course", 1],
-  ["Regular", 2],
+  ["Beginner", 1],
+  ["Intermediate", 2],
   ["Advanced", 3],
 ];
 
@@ -150,7 +150,7 @@ export function createSeedData() {
     {
       name: "Longsword Beginner Course",
       discipline: "German Longsword",
-      level: "Beginner course",
+      level: "Beginner",
       description:
         "Ten-week introduction to longsword fencing. Loaner gear available.",
       instructors: [mikko],
@@ -161,9 +161,9 @@ export function createSeedData() {
       members: members.slice(0, 6),
     },
     {
-      name: "Longsword Regular",
+      name: "Longsword Intermediate",
       discipline: "German Longsword",
-      level: "Regular",
+      level: "Intermediate",
       description:
         "Technique and sparring for members who have finished the beginner course.",
       instructors: [mikko, elina],
@@ -176,7 +176,7 @@ export function createSeedData() {
     {
       name: "Bolognese Sidesword",
       discipline: "Bolognese Sidesword",
-      level: "Regular",
+      level: "Intermediate",
       description: "Sidesword and buckler following Marozzo and Manciolino.",
       instructors: [elina],
       slots: [[3, "19:30", "21:00", elina]],
@@ -185,7 +185,7 @@ export function createSeedData() {
     {
       name: "Sabre",
       discipline: "Sabre",
-      level: "Regular",
+      level: "Intermediate",
       description: "Military sabre drills and bouting.",
       instructors: [jari],
       slots: [[7, "12:00", "14:00", jari]],
@@ -262,12 +262,12 @@ export function createSeedData() {
     sabreSessions[2].status = "CANCELLED";
     sabreSessions[2].note = "Hall booked for a tournament.";
   }
-  const regularThursdays = db.sessions.filter(
+  const intermediateThursdays = db.sessions.filter(
     (s) => s.classGroupId === groups[1].id && s.instructorId === elina.id,
   );
-  if (regularThursdays[1]) {
-    regularThursdays[1].instructorId = jari.id;
-    regularThursdays[1].note = "Jari substitutes for Elina.";
+  if (intermediateThursdays[1]) {
+    intermediateThursdays[1].instructorId = jari.id;
+    intermediateThursdays[1].note = "Jari substitutes for Elina.";
   }
 
   db.auditLog.push({

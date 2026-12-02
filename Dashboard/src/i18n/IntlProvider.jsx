@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { IntlProvider as UseIntlProvider } from "use-intl";
 
+import { tellSite } from "@/lib/embed";
 import { CLUB_TIME_ZONE } from "@/lib/time";
 
 import en from "./en.json";
@@ -68,6 +69,8 @@ export function IntlProvider({ children }) {
   function setLocale(code) {
     if (!isSupported(code)) return;
     setLocaleState(code);
+    // In the website's login pop-up, the website behind switches language too.
+    tellSite({ type: "lang", lang: code });
     try {
       localStorage.setItem(STORAGE_KEY, code);
     } catch {
