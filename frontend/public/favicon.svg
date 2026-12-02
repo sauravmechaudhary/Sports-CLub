@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -100 180 200"><g transform="translate(0,-6)"><path d="M-72,-84 H72 V-12 C72,46 32,78 0,96 C-32,78 -72,46 -72,-12 Z" fill="#0b1020" stroke="#c8a45c" stroke-width="5"/><path d="M-62,-74 H62 V-12 C62,40 27,68 0,84 C-27,68 -62,40 -62,-12 Z" fill="none" stroke="#c8a45c" stroke-width="1.2" opacity=".7"/><g transform="translate(0,6) rotate(35) scale(0.85)">
+<polygon points="-4.5,30 4.5,30 4.5,-66 0,-80 -4.5,-66" fill="#dfe5ee"/>
+<line x1="0" y1="26" x2="0" y2="-60" stroke="#9aa6b8" stroke-width="1.4"/>
+<rect x="-25" y="29" width="50" height="7" rx="3.5" fill="#c8a45c"/>
+<rect x="-3.8" y="36" width="7.6" height="29" rx="2" fill="#c8a45c" opacity=".85"/>
+<circle cy="71" r="7.5" fill="#c8a45c"/></g><g transform="translate(0,6) rotate(-35) scale(0.85)">
+<polygon points="-4.5,30 4.5,30 4.5,-66 0,-80 -4.5,-66" fill="#dfe5ee"/>
+<line x1="0" y1="26" x2="0" y2="-60" stroke="#9aa6b8" stroke-width="1.4"/>
+<rect x="-25" y="29" width="50" height="7" rx="3.5" fill="#c8a45c"/>
+<rect x="-3.8" y="36" width="7.6" height="29" rx="2" fill="#c8a45c" opacity=".85"/>
+<circle cy="71" r="7.5" fill="#c8a45c"/></g><text x="0" y="-48" text-anchor="middle" fill="#c8a45c" style="font-size:26px">⚜</text></g></svg>
