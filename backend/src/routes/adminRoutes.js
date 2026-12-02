@@ -1,7 +1,9 @@
 const express = require("express");
 const requireAdmin = require("../middleware/requireAdmin");
+const { listGroups } = require("../controllers/groupsController");
 
 const {
+    createPerson,
     listPeople,
     pendingCount,
     listInstructors,
@@ -43,5 +45,8 @@ router.post("/people/:id/reactivate", requireAdmin, reactivatePerson);
 router.post("/people/:id/remove", requireAdmin, removePerson);
 router.post("/people/:id/anonymize", requireAdmin, anonymizePerson);
 router.post("/people/:id/password-link", requireAdmin, sendPasswordLink);
+router.post("/people", requireAdmin, createPerson);
+// Class groups management
+router.get("/groups", requireAdmin, listGroups);
 
 module.exports = router;

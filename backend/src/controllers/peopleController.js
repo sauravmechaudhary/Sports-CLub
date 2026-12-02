@@ -865,6 +865,242 @@ async function anonymizePerson(req, res) {
     }
 }
 
+
+
+async function createPerson(req, res) {
+    let createdUserId = null;
+    let profileCreated = false;
+
+    try {
+        const {
+            firstName,
+            lastName,
+            email,
+            phone,
+            dateOfBirth,
+            emergencyContact,
+            role
+        } = req.body;
+
+        // Only allow this temporary-password approach outside production.
+        if (process.env.NODE_ENV === "production") {
+            return sendError(res, 503, "notAvailable");
+        }
+
+        const demoPassword = process.env.DEMO_DEFAULT_PASSWORD;
+
+        if (!demoPassword || demoPassword.length < 12) {
+            throw new Error(
+                "DEMO_DEFAULT_PASSWORD must be configured and at least 12 characters."
+            );
+        }
+
+        // Normalize submitted values.
+        const cleanFirstName =
+            typeof firstName === "string" ? firstName.trim() : "";
+
+        const cleanLastName =
+            typeof lastName === "string" ? lastName.trim() : "";
+
+        const cleanEmail =
+            typeof email === "string"
+                ? email.trim().toLowerCase()
+                : "";
+
+        const cleanPhone =
+            typeof phone === "string" ? phone.trim() : "";
+
+        const cleanDate =
+            typeof dateOfBirth === "string"
+                ? dateOfBirth.trim()
+                : "";
+
+        const cleanEmergencyContact =
+            typeof emergencyContact === "string"
+                ? emergencyContact.trim()
+                : "";
+
+        // Validate submitted fields.
+        const errors = {};
+
+        if (!cleanFirstName || cleanFirstName.length > 100) {
+            errors.firstName = ["required"];
+        }
+
+        if (!cleanLastName || cleanLastName.length > 100) {
+            errors.lastName = ["required"];
+        }
+
+        if (
+            !cleanEmail ||
+            cleanEmail.length > 254 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+        ) {
+            errors.email = ["email"];
+        }
+
+        if (
+            cleanPhone &&
+            !/^\+?[0-9 ()-]{6,30}$/.test(cleanPhone)
+        ) {
+            errors.phone = ["phone"];
+        }
+
+        if (
+            cleanDate &&
+            (
+                !/^\d{4}-\d{2}-\d{2}$/.test(cleanDate) ||
+                Number.isNaN(Date.parse(cleanDate)) ||
+                new Date(cleanDate).toISOString().slice(0, 10) !== cleanDate
+            )
+        ) {
+            errors.dateOfBirth = ["date"];
+        }
+
+        if (cleanEmergencyContact.length > 300) {
+            errors.emergencyContact = ["tooLong"];
+        }
+
+        if (!["ADMIN", "INSTRUCTOR", "MEMBER"].includes(role)) {
+            errors.role = ["required"];
+        }
+
+        if (Object.keys(errors).length > 0) {
+            return res.status(422).json({
+                error: "validation",
+                fieldErrors: errors
+            });
+        }
+
+        // Check for an existing profile with this email.
+        const { data: existingPerson, error: lookupError } =
+            await supabase
+                .from("profiles")
+                .select("id")
+                .ilike("email", cleanEmail)
+                .maybeSingle();
+
+        if (lookupError) throw lookupError;
+
+        if (existingPerson) {
+            return res.status(422).json({
+                error: "validation",
+                fieldErrors: {
+                    email: ["emailTaken"]
+                }
+            });
+        }
+
+        // Create the Supabase Auth account without sending an email.
+        const { data: userData, error: createUserError } =
+            await supabase.auth.admin.createUser({
+                email: cleanEmail,
+                password: demoPassword,
+                email_confirm: true,
+                user_metadata: {
+                    first_name: cleanFirstName,
+                    last_name: cleanLastName,
+                    role
+                }
+            });
+
+        if (createUserError) {
+            if (
+                createUserError.code === "email_exists" ||
+                createUserError.message?.toLowerCase().includes("already")
+            ) {
+                return res.status(422).json({
+                    error: "validation",
+                    fieldErrors: {
+                        email: ["emailTaken"]
+                    }
+                });
+            }
+
+            throw createUserError;
+        }
+
+        const newUser = userData.user;
+
+        if (!newUser) {
+            throw new Error("Supabase did not return the created user.");
+        }
+
+        createdUserId = newUser.id;
+
+        // Create the matching Sports Club profile.
+        const now = new Date().toISOString();
+
+        const { error: profileError } = await supabase
+            .from("profiles")
+            .insert({
+                id: newUser.id,
+                first_name: cleanFirstName,
+                last_name: cleanLastName,
+                email: cleanEmail,
+                phone: cleanPhone || null,
+                date_of_birth: cleanDate || null,
+                emergency_contact: cleanEmergencyContact || null,
+                role,
+                status: "ACTIVE",
+                gdpr_consent_at: null,
+                approved_at: now
+            });
+
+        if (profileError) throw profileError;
+
+        profileCreated = true;
+
+        // Record the administrator action.
+        const { error: auditError } = await supabase
+            .from("audit_logs")
+            .insert({
+                actor_id: req.user.id,
+                action: "user.create",
+                entity_type: "User",
+                entity_id: newUser.id,
+                details: {
+                    role,
+                    method: "demo"
+                }
+            });
+
+        if (auditError) throw auditError;
+
+        return res.status(201).json({
+            id: newUser.id
+        });
+
+    } catch (error) {
+        console.error("Create person error:", error.message);
+
+        // Clean up the Auth user if profile creation failed.
+        if (createdUserId && !profileCreated) {
+            try {
+                const { error: deleteError } =
+                    await supabase.auth.admin.deleteUser(createdUserId);
+
+                if (deleteError) {
+                    console.error(
+                        "Auth user cleanup failed:",
+                        deleteError.message
+                    );
+                }
+            } catch (cleanupError) {
+                console.error(
+                    "Auth user cleanup failed:",
+                    cleanupError.message
+                );
+            }
+        }
+
+        return sendError(res, 500, "serverError");
+    }
+}
+
+
+
+
 async function sendPasswordLink(req, res) {
     try {
         const { id } = req.params;
@@ -911,6 +1147,7 @@ async function sendPasswordLink(req, res) {
 
 
 module.exports = {
+     createPerson,
     listPeople,
     pendingCount,
     listInstructors,
