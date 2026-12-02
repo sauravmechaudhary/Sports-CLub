@@ -8,16 +8,20 @@ const supabase = require("./config/supabase");
 const adminRoutes = require("./routes/adminRoutes");
 const calendarRoutes = require("./routes/calendarRoutes");
 const catalogRoutes = require("./routes/catalogRoutes");
+const memberRoutes = require("./routes/memberRoutes");
+const authRoutes = require("./routes/authRoutes");
 const app = express();
 
 app.use(cors({
-    origin: "http://localhost:5174"
+    origin: ["http://localhost:5173", "http://localhost:5174"]
 }));
 
 app.use(express.json());
 app.use("/api/admin", adminRoutes);
 app.use("/api/calendar", calendarRoutes);
 app.use("/api", catalogRoutes);
+app.use("/api", memberRoutes);
+app.use("/api/auth", authRoutes);
 // Basic backend health check
 app.get("/", (req, res) => {
     res.json({
