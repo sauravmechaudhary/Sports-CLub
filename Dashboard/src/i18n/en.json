@@ -96,6 +96,7 @@
     "weekdayRequired": "Choose at least one weekday.",
     "selectAtLeastOne": "Select at least one person.",
     "notAnInstructor": "Choose an active instructor.",
+    "scheduleAlreadyExists": "This weekly schedule already exists.",
     "notGroupInstructor": "The default instructor must be one of this group's instructors."
   },
   "Auth": {

@@ -3,13 +3,29 @@ const requireAdmin = require("../middleware/requireAdmin");
 
 const {
     listDisciplines,
-    listLevels
+    listLevels,
+    createDiscipline,
+    updateDiscipline,
+    deleteDiscipline,
+    createLevel,
+    updateLevel,
+    deleteLevel
 } = require("../controllers/catalogController");
 
 const router = express.Router();
 
-// Catalog endpoints - administrator access only.
+// Catalog read endpoints.
 router.get("/disciplines", requireAdmin, listDisciplines);
 router.get("/levels", requireAdmin, listLevels);
+
+// Discipline management.
+router.post("/admin/disciplines", requireAdmin, createDiscipline);
+router.patch("/admin/disciplines/:id", requireAdmin, updateDiscipline);
+router.delete("/admin/disciplines/:id", requireAdmin, deleteDiscipline);
+
+// Level management.
+router.post("/admin/levels", requireAdmin, createLevel);
+router.patch("/admin/levels/:id", requireAdmin, updateLevel);
+router.delete("/admin/levels/:id", requireAdmin, deleteLevel);
 
 module.exports = router;
