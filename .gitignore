@@ -3,3 +3,9 @@ dist/
 .env
 .DS_Store
 .vite/
+
+# Local development backups and sensitive exports
+*.bak
+ehms-*.csv
+ehms-*.xml
+ehms-*.json

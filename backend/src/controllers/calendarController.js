@@ -52,6 +52,51 @@ async function listEvents(req, res) {
         const startIso = new Date(startTime).toISOString();
         const endIso = new Date(endTime).toISOString();
 
+
+        // Determine the user's calendar access.
+        const isAdmin = req.user.role === "ADMIN";
+        const isInstructor = req.user.role === "INSTRUCTOR";
+        const enrolledGroupIds = new Set();
+
+        if (!isAdmin) {
+            const enrollmentBatchSize = 500;
+
+            for (
+                let offset = 0;
+                ;
+                offset += enrollmentBatchSize
+            ) {
+                const { data, error } = await supabase
+                    .from("enrollments")
+                    .select("class_group_id")
+                    .eq("member_id", req.user.id)
+                    .order("class_group_id")
+                    .range(
+                        offset,
+                        offset + enrollmentBatchSize - 1
+                    );
+
+                if (error) throw error;
+
+                for (const enrollment of data) {
+                    enrolledGroupIds.add(
+                        enrollment.class_group_id
+                    );
+                }
+
+                if (data.length < enrollmentBatchSize) break;
+            }
+        }
+
+        // Members without enrollments have an empty calendar.
+        if (
+            !isAdmin &&
+            !isInstructor &&
+            enrolledGroupIds.size === 0
+        ) {
+            return res.json([]);
+        }
+
         // Retrieve sessions and their related information.
         let query = supabase
             .from("class_sessions")
@@ -121,7 +166,17 @@ async function listEvents(req, res) {
 
             if (error) throw error;
 
-            sessions.push(...data);
+            // Enforce access before returning any session.
+            const visibleSessions = data.filter((session) =>
+                isAdmin ||
+                enrolledGroupIds.has(session.class_groups.id) ||
+                (
+                    isInstructor &&
+                    session.instructor_id === req.user.id
+                )
+            );
+
+            sessions.push(...visibleSessions);
 
             if (data.length < batchSize) break;
         }
@@ -149,7 +204,12 @@ async function listEvents(req, res) {
                     location: group.location,
                     status: session.status,
                     note: session.note,
-                    canViewParticipants: true
+                    canViewParticipants:
+                        isAdmin ||
+                        (
+                            isInstructor &&
+                            session.instructor_id === req.user.id
+                        )
                 }
             };
         });

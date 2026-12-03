@@ -22,7 +22,7 @@ export function SignUpPage() {
     data: disciplines,
     error,
     reload,
-  } = useApi(catalogApi.listDisciplines, []);
+  } = useApi(catalogApi.listPublicDisciplines, []);
 
   async function handleSignUp(values) {
     await authApi.signUp(values);

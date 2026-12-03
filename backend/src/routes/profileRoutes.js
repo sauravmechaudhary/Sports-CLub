@@ -1,5 +1,5 @@
 const express = require("express");
-const requireAdmin = require("../middleware/requireAdmin");
+const requireUser = require("../middleware/requireUser");
 const { getPerson } = require("../controllers/peopleController");
 const {
     updateContact,
@@ -9,15 +9,15 @@ const {
 const router = express.Router();
 
 // Retrieve own profile.
-router.get("/", requireAdmin, (req, res) => {
+router.get("/", requireUser, (req, res) => {
     req.params.id = req.user.id;
     return getPerson(req, res);
 });
 
 // Update own contact information.
-router.patch("/contact", requireAdmin, updateContact);
+router.patch("/contact", requireUser, updateContact);
 
 // Change own password.
-router.post("/password", requireAdmin, changePassword);
+router.post("/password", requireUser, changePassword);
 
 module.exports = router;

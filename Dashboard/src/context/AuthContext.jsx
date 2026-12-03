@@ -8,8 +8,10 @@ import {
 } from "react";
 
 import {
+  ApiError,
   getToken,
   onUnauthorized,
+  clearLocalSession,
   setToken,
   USE_MOCK,
   request,
@@ -70,7 +72,7 @@ export function AuthProvider({ children }) {
         return;
       }
 
-      const user = await request("GET", "/admin/me");
+      const user = await request("GET", "/auth/me");
 
       if (mounted) {
         setState({
@@ -81,7 +83,7 @@ export function AuthProvider({ children }) {
         });
       }
         } catch (error) {
-      // A 403 means the user is authenticated but is not an administrator.
+      // Authentication or account access could not be verified.
       // Keep their Supabase session so they can complete password setup.
       if (mounted) {
         setState({
@@ -133,11 +135,16 @@ export function AuthProvider({ children }) {
   const { error } = await supabase.auth.signInWithPassword(credentials);
 
   if (error) {
+    if (error.code === "invalid_credentials") {
+      throw new ApiError(401, {
+        error: "invalidCredentials"
+      });
+    }
     throw error;
   }
 
   try {
-    const user = await request("GET", "/admin/me");
+    const user = await request("GET", "/auth/me");
 
     setState({
       status: "ready",
@@ -148,7 +155,7 @@ export function AuthProvider({ children }) {
 
     return user;
   } catch (error) {
-    await supabase.auth.signOut();
+    await clearLocalSession();
     throw error;
   }
 }, []);
@@ -170,7 +177,7 @@ export function AuthProvider({ children }) {
 
       setToken(null);
     } else {
-      await supabase.auth.signOut();
+      await clearLocalSession();
     }
 
     setState({

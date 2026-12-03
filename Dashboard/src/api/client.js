@@ -1,6 +1,9 @@
 import { supabase } from "@/lib/supabase";
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
+// Mock authentication is available only in explicitly enabled development mode.
+export const USE_MOCK =
+    import.meta.env.DEV &&
+    import.meta.env.VITE_USE_MOCK === "true";
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 const TOKEN_KEY = "ehms.token";
@@ -40,6 +43,32 @@ export function setToken(token) {
 // The auth context listens to this to log the user out when the token stops working.
 const unauthorizedListeners = new Set();
 
+let localLogoutPromise = null;
+
+export function clearLocalSession() {
+  if (localLogoutPromise) {
+    return localLogoutPromise;
+  }
+
+  localLogoutPromise = (async () => {
+    try {
+      const { error } = await supabase.auth.signOut({
+        scope: "local",
+      });
+
+      if (error) {
+        console.warn("Local sign-out warning:", error.message);
+      }
+    } catch (error) {
+      console.warn("Local sign-out failed:", error.message);
+    }
+  })().finally(() => {
+    localLogoutPromise = null;
+  });
+
+  return localLogoutPromise;
+}
+
 export function onUnauthorized(listener) {
   unauthorizedListeners.add(listener);
   return () => unauthorizedListeners.delete(listener);
@@ -78,8 +107,8 @@ export async function request(method, path, { query, body, raw } = {}) {
 
   let response;
   try {
-    if (USE_MOCK) {
-      // Loaded on demand, so the mock isn't downloaded when a real backend is used.
+    if (import.meta.env.DEV && USE_MOCK) {
+      // Mock API is available only in explicitly enabled development mode.
       const { mockFetch } = await import("./mock/server");
       response = await mockFetch(url, init);
     } else {
@@ -93,7 +122,7 @@ export async function request(method, path, { query, body, raw } = {}) {
   if (USE_MOCK) {
     setToken(null);
   } else {
-    await supabase.auth.signOut();
+    await clearLocalSession();
   }
 
   unauthorizedListeners.forEach((listener) => listener());

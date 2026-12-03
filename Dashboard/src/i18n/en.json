@@ -97,6 +97,7 @@
     "selectAtLeastOne": "Select at least one person.",
     "notAnInstructor": "Choose an active instructor.",
     "scheduleAlreadyExists": "This weekly schedule already exists.",
+    "scheduleConflict": "The operation would create a conflicting weekly schedule. No changes were made.",
     "notGroupInstructor": "The default instructor must be one of this group's instructors."
   },
   "Auth": {

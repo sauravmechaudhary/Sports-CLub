@@ -98,7 +98,9 @@ export function LoginPage() {
         </Link>
       </p>
 
-      {USE_MOCK && <DevLogin onLogin={handleLogin} />}
+      {import.meta.env.DEV && USE_MOCK && (
+        <DevLogin onLogin={handleLogin} />
+      )}
     </div>
   );
 }
@@ -117,6 +119,8 @@ function DevLogin({ onLogin }) {
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
+    if (!import.meta.env.DEV || !USE_MOCK) return;
+
     let active = true;
     import("@/api/mock/devLogin").then((module) => {
       if (active) setDemo({ module, people: module.listDemoPeople() });

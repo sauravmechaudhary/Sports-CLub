@@ -23,6 +23,7 @@ const ERROR_MESSAGES = {
   levelInUse: "Admin.levels.inUse",
   noSchedule: "Admin.groups.noSchedule",
   scheduleAlreadyExists: "Validation.scheduleAlreadyExists",
+  scheduleConflict: "Validation.scheduleConflict",
   sessionNotFound: "Admin.sessions.notFound",
 };
 

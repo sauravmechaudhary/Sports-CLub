@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request, USE_MOCK } from "./client";
 
 /**
  * Every backend call the app makes, grouped like the sections of API.md.
@@ -38,6 +38,8 @@ export const authApi = {
 export const catalogApi = {
   /** Public (used by the sign-up form). → [{ id, name, description, classGroupCount }] */
   listDisciplines: () => request("GET", "/disciplines"),
+  listPublicDisciplines: () =>
+    request("GET", USE_MOCK ? "/disciplines" : "/public/disciplines"),
   /** → [{ id, name, sortOrder, classGroupCount }] */
   listLevels: () => request("GET", "/levels"),
   createDiscipline: (values) =>

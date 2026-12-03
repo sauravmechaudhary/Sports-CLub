@@ -1,5 +1,8 @@
+const { downloadExport } = require("../controllers/exportController");
 const express = require("express");
 const requireAdmin = require("../middleware/requireAdmin");
+
+const { listAuditLog } = require("../controllers/auditLogController");
 
 const {
     listGroups,
@@ -176,13 +179,34 @@ router.post(
 
 
 const {
-    bulkAddSessions
+    bulkAddSessions,
+    bulkRemoveSessions
 } = require("../controllers/bulkSessionsController");
 
 router.post(
     "/sessions/bulk-add",
     requireAdmin,
     bulkAddSessions
+);
+
+// Bulk session removal
+router.post(
+    "/sessions/bulk-remove",
+    requireAdmin,
+    bulkRemoveSessions
+);
+
+// Audit log (administrators only)
+router.get(
+    "/audit-log",
+    requireAdmin,
+    listAuditLog
+);
+
+router.get(
+    "/export",
+    requireAdmin,
+    downloadExport
 );
 
 module.exports = router;
