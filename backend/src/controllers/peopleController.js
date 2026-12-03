@@ -1,4 +1,7 @@
 const supabase = require("../config/supabase");
+const {
+    sendRecoveryEmail
+} = require("./passwordRecoveryController");
 
 function sendError(res, status, error) {
     return res.status(status).json({ error });
@@ -1190,7 +1193,7 @@ async function sendPasswordLink(req, res) {
         }
 
         const { error: emailError } =
-            await supabase.auth.resetPasswordForEmail(person.email);
+            await sendRecoveryEmail(person.email);
 
         if (emailError) throw emailError;
 

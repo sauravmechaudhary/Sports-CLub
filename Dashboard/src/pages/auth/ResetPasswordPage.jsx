@@ -1,14 +1,35 @@
-
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { useTranslations } from "use-intl";
 
-import { supabase } from "@/lib/supabase";
+import { authApi } from "@/api/endpoints";
+import { USE_MOCK } from "@/api/client";
+import { useAuth } from "@/context/AuthContext";
 import { PasswordField } from "@/components/form/fields";
 import { Form, FormMessage, SubmitButton } from "@/components/form/Form";
 import { LinkButton } from "@/components/ui/Button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { resetPasswordSchema } from "@/schemas/auth";
+
+function readRecoveryToken(location) {
+  const params = new URLSearchParams(
+    location.hash.replace(/^#/, "")
+  );
+
+  const token = USE_MOCK
+    ? new URLSearchParams(location.search).get("token")
+    : params.get("token");
+
+  if (
+    !token ||
+    token.length > 512 ||
+    /\s/.test(token)
+  ) {
+    return null;
+  }
+
+  return token;
+}
 
 export function ResetPasswordPage() {
   const t = useTranslations("Auth.reset");
@@ -16,38 +37,57 @@ export function ResetPasswordPage() {
   usePageTitle(t("title"));
 
   const navigate = useNavigate();
-  const [sessionReady, setSessionReady] = useState(false);
-  const [validSession, setValidSession] = useState(false);
+  const location = useLocation();
+  const { logout } = useAuth();
 
+  // Capture the token without modifying the URL during rendering.
+  const [token, setToken] = useState(
+    () => readRecoveryToken(location)
+  );
+
+  const [invalidLink, setInvalidLink] = useState(false);
+
+  // Remove recovery credentials from the visible URL.
+  // The token remains only in temporary component state.
   useEffect(() => {
-    let mounted = true;
-
-    async function checkSession() {
-      const { data, error } = await supabase.auth.getSession();
-
-      if (mounted) {
-        setValidSession(!error && Boolean(data.session));
-        setSessionReady(true);
-      }
+    if (!location.hash && !location.search) {
+      return;
     }
 
-    checkSession();
+    const incomingToken = readRecoveryToken(location);
 
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    setToken(incomingToken);
+    setInvalidLink(false);
+
+    navigate("/reset-password", { replace: true });
+  }, [location.hash, location.search, navigate]);
 
   async function handleSubmit(values) {
-    const { error } = await supabase.auth.updateUser({
-      password: values.password,
-    });
+    try {
+      await authApi.resetPassword({
+        token,
+        password: values.password,
+      });
+    } catch (error) {
+      if (
+        error.code === "invalidToken" ||
+        error.code === "invalidLink"
+      ) {
+        setToken(null);
+        setInvalidLink(true);
+        return;
+      }
 
-    if (error) {
       throw error;
     }
 
-    await supabase.auth.signOut();
+    setToken(null);
+
+    await logout({
+      skipApi: true,
+      redirectTo: "/login?passwordSet=1",
+    });
+
     navigate("/login?passwordSet=1", { replace: true });
   }
 
@@ -57,9 +97,7 @@ export function ResetPasswordPage() {
         {t("title")}
       </h1>
 
-      {!sessionReady ? (
-        <p>Verifying your password link...</p>
-      ) : validSession ? (
+      {token && !invalidLink ? (
         <Form action={handleSubmit} schema={resetPasswordSchema}>
           <PasswordField
             name="password"
@@ -78,7 +116,9 @@ export function ResetPasswordPage() {
         </Form>
       ) : (
         <>
-          <FormMessage tone="error">{t("missingToken")}</FormMessage>
+          <FormMessage tone="error">
+            {t(invalidLink ? "invalidLink" : "missingToken")}
+          </FormMessage>
           <LinkButton href="/forgot-password">
             {t("requestNew")}
           </LinkButton>

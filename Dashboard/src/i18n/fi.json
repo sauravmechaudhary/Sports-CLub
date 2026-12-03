@@ -76,6 +76,9 @@
     "more": "Lisää"
   },
   "Validation": {
+    "rateLimited": "Liian monta yritystä. Odota hetki ja yritä myöhemmin uudelleen.",
+    "invalidEmail": "Anna kelvollinen sähköpostiosoite.",
+    "invalidToken": "Salasanan palautuslinkki on virheellinen.",
     "fixErrors": "Korjaa korostetut kentät.",
     "invalid": "Arvo ei kelpaa.",
     "required": "Tämä kenttä on pakollinen.",

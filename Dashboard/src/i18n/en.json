@@ -76,6 +76,9 @@
     "more": "More"
   },
   "Validation": {
+    "rateLimited": "Too many attempts. Please wait and try again later.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidToken": "This password reset link is invalid.",
     "fixErrors": "Please fix the highlighted fields.",
     "invalid": "This value is not valid.",
     "required": "This field is required.",

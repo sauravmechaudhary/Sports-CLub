@@ -12,6 +12,8 @@ const ERROR_MESSAGES = {
   accountPending: "Auth.login.pending",
   accountPaused: "Auth.login.paused",
   invalidLink: "Auth.reset.invalidLink",
+  invalidToken: "Auth.reset.invalidLink",
+  rateLimited: "Validation.rateLimited",
   personNotFound: "Admin.people.notFound",
   notYourself: "Admin.people.notYourself",
   isRemoved: "Admin.people.isRemoved",
