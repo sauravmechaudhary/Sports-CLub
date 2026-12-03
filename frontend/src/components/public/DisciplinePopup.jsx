@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { DISCIPLINES } from '../../data/clubInfo.js';
 import { DISCIPLINE_INFO, POPUP_LABELS } from '../../data/disciplines.js';
 import { TEACH_LABELS, sliderPictures, SLIDE_TIME } from '../../data/teachCards.js';
+import { useDisciplinePhotos } from '../../lib/disciplinePhotos.js';
 
 // One picture in the slider. If a gallery photo is missing, show a placeholder.
 function Slide({ pic, text }) {
@@ -24,7 +25,7 @@ function Slide({ pic, text }) {
       </div>
     );
   }
-  return <img src={pic.src} alt="" onError={() => setBroken(true)} className="h-full w-full shrink-0 object-cover" />;
+  return <img src={pic.src} alt={pic.alt || ''} onError={() => setBroken(true)} className="h-full w-full shrink-0 object-cover" />;
 }
 
 export default function DisciplinePopup({ index, onChange, onClose }) {
@@ -34,7 +35,9 @@ export default function DisciplinePopup({ index, onChange, onClose }) {
   const info = DISCIPLINE_INFO[lang][key];
   const L = POPUP_LABELS[lang];
   const TL = TEACH_LABELS[lang];
-  const pics = sliderPictures(key);
+  // Photos the admin added in the Dashboard; until they arrive (or if there are none) the default pictures show
+  const adminPhotos = useDisciplinePhotos(key);
+  const pics = sliderPictures(key, adminPhotos || []);
   const total = DISCIPLINES.length;
 
   const [slide, setSlide] = useState(0);
@@ -47,8 +50,8 @@ export default function DisciplinePopup({ index, onChange, onClose }) {
   const go = (i) => onChange((i + total) % total); // previous / next discipline
   const show = (i) => setSlide((i + pics.length) % pics.length); // previous / next picture
 
-  // New discipline -> start again from the first picture
-  useEffect(() => { setSlide(0); }, [index]);
+  // New discipline, or the admin photos arrived -> start again from the first picture
+  useEffect(() => { setSlide(0); }, [index, pics.length]);
 
   // Automatic sliding: after SLIDE_TIME go to the next picture.
   // Depends on `slide`, so clicking an arrow or dot starts the 5 seconds again.

@@ -43,12 +43,18 @@ export const TEACH_LABELS = {
   },
 };
 
-// Pictures in the pop-up slider: 1st = the drawing from the card, 2nd + 3rd = club photos.
-// Put the photos in frontend/public/gallery/ with these names.
+// Pictures in the pop-up slider: 1st = the drawing from the card, then the photos.
+//  - Photos the admin added in the Dashboard (adminPhotos, from lib/disciplinePhotos.js) come first.
+//    When an art has admin photos, they replace the default pictures below.
+//  - Otherwise the default pictures in frontend/public/gallery/ with these names.
 // A photo that is missing shows a placeholder instead, so nothing breaks.
-export function sliderPictures(key) {
+export function sliderPictures(key, adminPhotos = []) {
+  const drawing = { src: `/disciplines/${key}.png`, drawing: true };
+  if (adminPhotos.length) {
+    return [drawing, ...adminPhotos.map((p) => ({ src: p.url, alt: p.alt || '' }))];
+  }
   return [
-    { src: `/disciplines/${key}.png`, drawing: true },
+    drawing,
     { src: `/gallery/${key}-1.jpg` },
     { src: `/gallery/${key}-2.jpg` },
   ];

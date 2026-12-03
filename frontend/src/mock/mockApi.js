@@ -6,6 +6,7 @@
 // When the real backend is ready: set VITE_USE_MOCK=false in client/.env. Nothing else changes.
 import { iso, todayISO } from '../lib/dates.js';
 import { LEVELS, MAX_LEVEL } from '../lib/levels.js';
+import { DISCIPLINES } from '../data/clubInfo.js';
 
 // v2: levels went from 4 to 3. A new key makes old saved demo data (with level 4) start over.
 const KEY = 'sportsclub-mock-db-v2';
@@ -143,6 +144,19 @@ function handle(db, method, p, q, body, email, autoCreate) {
   const route = `${method} /${p.map((x) => (/^\d+$/.test(x) ? ':id' : x)).join('/')}`;
   const id = Number(p.find((x) => /^\d+$/.test(x))); // the number in the path, e.g. 5 in /sessions/5/signup
 
+  // ----- discipline photos (API.md: "Discipline photos") -----
+  // p = ["disciplines", "rapier", "photos"] or ["admin", "disciplines", "rapier", "photos", "3"]
+  db.disciplinePhotos ||= []; // older saved demo data has no photos yet
+  const photoKey = p[0] === 'disciplines' ? p[1] : p[0] === 'admin' && p[1] === 'disciplines' ? p[2] : null;
+  const isPhotoRoute = photoKey && p[p[0] === 'admin' ? 3 : 2] === 'photos';
+  if (isPhotoRoute && !DISCIPLINES.includes(photoKey)) fail('not_found');
+  const shapePhoto = (x) => ({ id: x.id, url: x.url, alt: x.alt, createdAt: x.createdAt });
+  if (isPhotoRoute && method === 'GET' && p[0] === 'disciplines') {
+    // Anyone, no login: the photos of one art, newest first
+    return db.disciplinePhotos.filter((x) => x.discipline === photoKey)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(shapePhoto);
+  }
+
   // ----- routes without login -----
   if (route === 'GET /dev/users') {
     return db.users.filter((u) => u.status === 'active').map((u) => ({ email: u.email, name: u.name, role: u.role }));
@@ -173,6 +187,25 @@ function handle(db, method, p, q, body, email, autoCreate) {
   if (!me) fail('unknown_user');
   if (me.status === 'out') fail('account_out');
   const needRole = (...roles) => { if (!roles.includes(me.role)) fail('forbidden'); };
+
+  // Admin only: add or remove a photo of one art. The real backend takes a file upload
+  // (multipart/form-data, see API.md); this fake one takes JSON { url, alt } with a data: URL.
+  if (isPhotoRoute && p[0] === 'admin') {
+    needRole('admin');
+    if (method === 'POST') {
+      const url = String(body.url || '');
+      if (!/^data:image\/(png|jpe?g|webp);base64,/.test(url) && !/^https?:\/\//.test(url)) fail('invalid_input');
+      const photo = { id: nextId(db.disciplinePhotos), discipline: photoKey, url, alt: String(body.alt || '').slice(0, 200), createdAt: new Date().toISOString() };
+      db.disciplinePhotos.push(photo);
+      return shapePhoto(photo);
+    }
+    if (method === 'DELETE' && id) {
+      const i = db.disciplinePhotos.findIndex((x) => x.id === id && x.discipline === photoKey);
+      if (i < 0) fail('not_found');
+      db.disciplinePhotos.splice(i, 1);
+      return null;
+    }
+  }
 
   switch (route) {
     // ----- me -----

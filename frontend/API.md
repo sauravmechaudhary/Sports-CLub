@@ -4,13 +4,13 @@ The frontend calls these routes. Build the backend so the routes, JSON shapes an
 
 Until the backend is ready, the frontend uses a fake backend in `src/mock/mockApi.js`. It follows this document exactly, so you can read it as a working example of every route.
 
-**Switch to your backend:** in `.env` set `VITE_USE_MOCK=false`. Vite sends every `/api/...` call to `http://localhost:3001` (see `vite.config.js`). Run your server on port 3001, or change the port there.
+**Switch to your backend:** in `.env` set `VITE_USE_MOCK=false`. Vite sends every `/api/...` call to `http://localhost:3001` (see `vite.config.js`). Run your server on port 3001, or change the port there. (Note: `backend/src/server.js` currently listens on port 5000 by default, so one of the two has to change.)
 
 ---
 
 ## Login
 
-Every route except `/dev/*` and `POST /messages` needs a logged-in user. The frontend sends one of these headers:
+Every route except `/dev/*`, `POST /messages` and `GET /disciplines/:art/photos` needs a logged-in user. The frontend sends one of these headers:
 
 | Mode (`VITE_AUTH_MODE`) | Header | What the server does |
 |---|---|---|
@@ -26,7 +26,7 @@ Every route except `/dev/*` and `POST /messages` needs a logged-in user. The fro
 
 Always `{ "error": "<code>" }` with a 4xx/5xx status. The frontend translates the code (see `errors` in `src/locales/en.json`). Codes:
 
-`not_logged_in` `unknown_user` `account_out` `forbidden` `not_found` `invalid_input` `level_too_low` `session_full` `session_past` `already_signed` `open_request_exists` `max_level` `instructor_cant_teach` `email_exists` `cant_remove_self` `server_error`
+`not_logged_in` `unknown_user` `account_out` `forbidden` `not_found` `invalid_input` `level_too_low` `session_full` `session_past` `already_signed` `open_request_exists` `max_level` `instructor_cant_teach` `email_exists` `cant_remove_self` `file_too_large` `server_error`
 
 ---
 
@@ -134,6 +134,35 @@ New request rules: member not already level 3 (`max_level`), no other `pending`/
 
 CSV columns: `date,start,end,level,instructor,member,member_email,attended` (`attended` = `yes`/`no`).
 
+### Discipline photos (the admin adds them, everyone sees them)
+
+The "What we teach" pop-up on the Home and About pages has a picture slider for each of the 7 arts.
+The **admin** adds and removes the photos in the **Dashboard** (Admin → Disciplines); every visitor of the
+website sees them, without logging in. When an art has no photos, the website shows its default pictures
+(`public/gallery/<art>-1.jpg`, `-2.jpg`).
+
+`:art` is one of `longsword` `sidesword` `rapier` `saber` `messer` `gekiken` `wrestling` (the keys in
+`src/data/clubInfo.js` → `DISCIPLINES`). Anything else → `404 not_found`.
+
+**Photo**
+```json
+{ "id": 3, "url": "https://<storage>/discipline-photos/rapier/3.jpg", "alt": "Rapier sparring at the Tuesday training", "createdAt": "2026-12-02T15:10:00Z" }
+```
+`url` must be a public `https://` address (or a path starting with `/` on the same server) that the browser can load
+without login. `alt` = short description for screen readers (max 200 characters, can be empty).
+
+| Method | Route | Who | Body | Returns |
+|---|---|---|---|---|
+| GET | `/disciplines/:art/photos` | **anyone, no login** | – | Photo[] newest first (`[]` if none) |
+| POST | `/admin/disciplines/:art/photos` | admin | `multipart/form-data`: `photo` (JPG, PNG or WebP, max 5 MB), `alt` (text, optional) | Photo (201) |
+| DELETE | `/admin/disciplines/:art/photos/:id` | admin | – | 204 |
+
+- Wrong file type or no file → `400 invalid_input`. File too big → `413 file_too_large`. Not admin → `403 forbidden`.
+- Store the file in public storage (for example a public Supabase Storage bucket `discipline-photos`) and save
+  the row in the database. Best size for the slider: **1200 × 520 px** (landscape); bigger photos are cropped to fit.
+- The fake backend accepts JSON `{ "url": "data:image/jpeg;base64,...", "alt": "..." }` instead of a file upload,
+  so the website can be tried without a server.
+
 ### Dev mode only (`AUTH_MODE=dev` on the server)
 | Method | Route | Body | Returns |
 |---|---|---|---|
@@ -149,5 +178,6 @@ CSV columns: `date,start,end,level,instructor,member,member_email,attended` (`at
 - **Signup**: id, sessionId → Session, userId → User, attended, createdAt. Unique (sessionId, userId)
 - **LevelRequest**: id, memberId → User, instructorId → User, fromLevel, toLevel, note, status, createdAt, verifiedAt, decidedAt
 - **Message**: id, name, email, topic, text, createdAt
+- **DisciplinePhoto**: id, discipline (`longsword` … `wrestling`), url, alt, storagePath, uploadedBy → User, createdAt
 
 Demo people and the weekly timetable are in `seed()` in `src/mock/mockApi.js`. Copy them into your seed script so both sides show the same data.
