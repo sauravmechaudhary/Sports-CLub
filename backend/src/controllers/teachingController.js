@@ -127,6 +127,8 @@ async function getTeachingOverview(req, res) {
 
 // GET /api/teaching/groups/:id
 async function getTeachingParticipants(req, res) {
+    res.set("Cache-Control", "private, no-store");
+
     try {
         const { id } = req.params;
         const { role, id: userId } = req.user;
@@ -197,6 +199,44 @@ async function getTeachingParticipants(req, res) {
             });
         }
 
+        // Retrieve attendance progression for this group.
+        // The database view is the source of truth.
+        const attendanceByEnrollment = new Map();
+        const summaryBatchSize = 500;
+
+        for (
+            let offset = 0;
+            ;
+            offset += summaryBatchSize
+        ) {
+            const { data, error } = await supabase
+                .from("enrollment_attendance_summary")
+                .select(`
+                    enrollment_id,
+                    track_new_member,
+                    attended_count,
+                    is_new,
+                    remaining_attendances
+                `)
+                .eq("class_group_id", id)
+                .order("enrollment_id")
+                .range(
+                    offset,
+                    offset + summaryBatchSize - 1
+                );
+
+            if (error) throw error;
+
+            for (const summary of data) {
+                attendanceByEnrollment.set(
+                    summary.enrollment_id,
+                    summary
+                );
+            }
+
+            if (data.length < summaryBatchSize) break;
+        }
+
         // Retrieve only active participants and
         // the contact fields required for training.
         const participants = [];
@@ -228,13 +268,28 @@ async function getTeachingParticipants(req, res) {
 
                 if (!person) continue;
 
+                const summary =
+                    attendanceByEnrollment.get(item.id);
+
+                if (!summary) {
+                    throw new Error(
+                        "Missing enrollment attendance summary"
+                    );
+                }
+
                 participants.push({
                     id: person.id,
+                    enrollmentId: item.id,
                     firstName: person.first_name,
                     lastName: person.last_name,
                     email: person.email,
                     phone: person.phone,
-                    emergencyContact: person.emergency_contact
+                    emergencyContact: person.emergency_contact,
+                    trackNewMember: summary.track_new_member,
+                    attendedCount: summary.attended_count,
+                    isNew: summary.is_new,
+                    remainingAttendances:
+                        summary.remaining_attendances
                 });
             }
 
