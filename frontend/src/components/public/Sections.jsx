@@ -1,4 +1,3 @@
-
 // Building blocks shared by the public pages.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -71,6 +70,24 @@ export function LevelCards() {
         </div>
       ))}
     </div>
+  );
+}
+
+// Round picture of an instructor (photo, or initials if there is no photo).
+// ring = gold ring around it (used on the hovered card).
+function Avatar({ instructor, name, wide, ring = false }) {
+  return (
+    <span
+      className={`grid flex-none place-items-center overflow-hidden rounded-full bg-[#e8ecf4] font-bold text-brand ${
+        wide ? 'h-24 w-24 text-2xl sm:h-28 sm:w-28 sm:text-3xl' : 'h-16 w-16 text-xl'
+      } ${ring ? 'ring-[3px] ring-pitch-500 ring-offset-4 ring-offset-white' : ''}`}
+    >
+      {instructor.avatarUrl ? (
+        <img src={instructor.avatarUrl} alt={name} className="h-full w-full rounded-full object-cover" loading="lazy" />
+      ) : (
+        initials(name)
+      )}
+    </span>
   );
 }
 
@@ -254,41 +271,69 @@ export function InstructorList({ wide = false }) {
           ? instructor.bioFi || instructor.bioEn
           : instructor.bioEn || instructor.bioFi;
 
+        // Home page: simple stacked list (unchanged)
+        if (!wide) {
+          return (
+            <div key={instructor.id} className="flex items-start gap-3.5 rounded-2xl border border-line bg-white p-5">
+              <Avatar instructor={instructor} name={name} wide={false} />
+              <span className="min-w-0">
+                <b className="block text-base">{name}</b>
+                {biography && <span className="mt-2 block break-words text-sm leading-relaxed text-gray-500">{biography}</span>}
+              </span>
+            </div>
+          );
+        }
+
+        // About us: card that grows and shows details when the mouse is over it
+        // (or when it is tapped on a phone / reached with the Tab key).
         return (
-          <div
-            key={instructor.id}
-            className={`flex gap-3.5 rounded-2xl border border-line bg-white ${
-              wide ? 'flex-col items-center p-5 text-center sm:p-6' : 'items-start p-5'
-            }`}
-          >
-            <span
-              className={`grid flex-none place-items-center overflow-hidden rounded-full bg-[#e8ecf4] font-bold text-brand ${
-                wide
-                  ? 'h-24 w-24 text-2xl sm:h-28 sm:w-28 sm:text-3xl'
-                  : 'h-16 w-16 text-xl'
-              }`}
-            >
-              {instructor.avatarUrl ? (
-                <img
-                  src={instructor.avatarUrl}
-                  alt={name}
-                  className="h-full w-full rounded-full object-cover"
-                  loading="lazy"
-                />
-              ) : (
-                initials(name)
-              )}
-            </span>
+          <div key={instructor.id} tabIndex={0} className="group relative outline-none">
+            {/* Normal card (keeps its place in the grid) */}
+            <div className="flex h-full flex-col items-center gap-3.5 rounded-2xl border border-line bg-white p-5 text-center sm:p-6">
+              <Avatar instructor={instructor} name={name} wide />
+              <span className="min-w-0">
+                <b className="block text-lg">{name}</b>
+                {biography && (
+                  <span
+                    className="mt-2 block break-words text-sm leading-relaxed text-gray-500"
+                    style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                  >
+                    {biography}
+                  </span>
+                )}
+              </span>
+            </div>
 
-            <span className="min-w-0">
-              <b className={`block ${wide ? "text-lg" : "text-base"}`}>{name}</b>
+            {/* Bigger card with all details. It lies on top of the normal card,
+                so the page below does not jump. Hidden until hover / tap. */}
+            <div className="pointer-events-none invisible absolute inset-x-0 top-0 z-20 flex origin-top scale-95 flex-col items-center gap-3.5 rounded-2xl border-2 border-pitch-500 bg-white p-5 text-center opacity-0 shadow-2xl transition duration-200 group-hover:pointer-events-auto group-hover:visible group-hover:scale-[1.08] group-hover:opacity-100 group-focus:pointer-events-auto group-focus:visible group-focus:scale-[1.08] group-focus:opacity-100 sm:p-6">
+              <Avatar instructor={instructor} name={name} wide ring />
+              <span className="min-w-0">
+                <b className="block text-lg">{name}</b>
+                <span className="mt-1 block text-[11px] font-bold uppercase tracking-[0.12em] text-pitch-600">
+                  {isFinnish ? 'Ohjaaja' : 'Instructor'}
+                </span>
+                {instructor.level && <span className="mt-2 flex justify-center"><LevelBadge level={instructor.level} /></span>}
+                {biography && <span className="mt-2 block break-words text-sm leading-relaxed text-gray-500">{biography}</span>}
+              </span>
 
-              {biography && (
-                <span className="mt-2 block break-words text-sm leading-relaxed text-gray-500">
-                  {biography}
+              {/* Extra details: shown only if the backend sends them */}
+              {Array.isArray(instructor.disciplines) && instructor.disciplines.length > 0 && (
+                <span className="flex flex-wrap justify-center gap-1.5">
+                  {instructor.disciplines.map((d) => (
+                    <span key={d} className="rounded-full bg-[#f6efe2] px-2.5 py-0.5 text-xs font-semibold text-[#6e4f1c]">
+                      {t(`public.disciplines.${d}`, d)}
+                    </span>
+                  ))}
                 </span>
               )}
-            </span>
+              {instructor.email && (
+                <span className="w-full border-t border-line pt-3 text-sm">
+                  <span className="text-gray-500">{isFinnish ? 'Sähköposti' : 'Email'}: </span>
+                  <a href={`mailto:${instructor.email}`} className="font-semibold text-ink hover:underline">{instructor.email}</a>
+                </span>
+              )}
+            </div>
           </div>
         );
       })}

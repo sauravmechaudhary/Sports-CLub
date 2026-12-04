@@ -9,6 +9,7 @@ import { locale, capitalize } from '../lib/dates.js';
 import { useAuthLink } from '../lib/authLinks.js';
 import LevelBadge from '../components/LevelBadge.jsx';
 import TeachSection from '../components/public/TeachSection.jsx';
+import MembershipPlans from '../components/public/MembershipPlans.jsx';
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
@@ -45,8 +46,8 @@ export default function Landing() {
       {/* ---------- What we teach ---------- */}
       <TeachSection />
 
-
-      {/* ---------- How it works ---------- */}      <Section>
+      {/* ---------- How it works ---------- */}
+      <Section>
         <SectionHead kicker={t('public.home.howKicker')} title={t('public.home.howTitle')} text={t('public.home.howText')} />
         <div className="grid gap-7 md:grid-cols-3">
           {[1, 2, 3].map((n) => (
@@ -97,6 +98,9 @@ export default function Landing() {
       </Section>
 
       {!user && <JoinBanner title={t('public.home.bannerTitle')} text={t('public.home.bannerText')} />}
+
+      {/* ---------- Membership plans (clickable, no payment) ---------- */}
+      <MembershipPlans />
     </>
   );
 }
