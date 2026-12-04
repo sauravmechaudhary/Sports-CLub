@@ -1,4 +1,5 @@
 import { useFormatter, useTranslations } from "use-intl";
+import { CalendarCheck } from "lucide-react";
 
 import { teachingApi } from "@/api/endpoints";
 import { LinkButton } from "@/components/ui/Button";
@@ -7,10 +8,12 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageStatus } from "@/components/ui/PageStatus";
 import { useApi } from "@/hooks/useApi";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { EnrollmentRequestsPanel } from "./EnrollmentRequestsPanel";
 
 /** An instructor's class groups and the sessions they teach next. */
 export function TeachingPage() {
   const t = useTranslations("Teaching");
+  const tAttendance = useTranslations("Attendance");
   const tStatus = useTranslations("SessionStatus");
   const format = useFormatter();
   usePageTitle(t("title"));
@@ -22,6 +25,7 @@ export function TeachingPage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("intro")} />
+      <EnrollmentRequestsPanel onChanged={reload} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title={t("groups")}>
           {groups.length === 0 ? (
@@ -31,7 +35,7 @@ export function TeachingPage() {
               {groups.map((group) => (
                 <li
                   key={group.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                  className="flex flex-col items-start gap-3 py-4"
                 >
                   <div>
                     <p className="font-medium">{group.name}</p>
@@ -40,9 +44,23 @@ export function TeachingPage() {
                       {t("participantCount", { count: group.participantCount })}
                     </p>
                   </div>
-                  <LinkButton href={`/teaching/${group.id}`} size="sm">
-                    {t("viewParticipants")}
-                  </LinkButton>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <LinkButton href={`/teaching/${group.id}`} size="sm">
+                      {t("viewParticipants")}
+                    </LinkButton>
+
+                    <LinkButton
+                      href={`/teaching/groups/${group.id}/attendance`}
+                      size="sm"
+                      variant="primary"
+                    >
+                      <CalendarCheck
+                        className="size-4"
+                        aria-hidden
+                      />
+                      {tAttendance("openAttendance")}
+                    </LinkButton>
+                  </div>
                 </li>
               ))}
             </ul>

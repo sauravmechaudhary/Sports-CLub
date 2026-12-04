@@ -96,13 +96,64 @@ export const profileApi = {
     }),
 };
 
+// ---- Class discovery and enrollment applications ----
+
+export const enrollmentApi = {
+  /** Discover public classes and the current user's enrollment status. */
+  listAvailableGroups: (query = {}) =>
+    request("GET", "/member/available-groups", { query }),
+
+  /** Retrieve the current user's application history. */
+  listOwnRequests: (query = {}) =>
+    request("GET", "/member/enrollment-requests", { query }),
+
+  /** Request membership in an eligible class. */
+  requestToJoin: (groupId) =>
+    request("POST", `/member/groups/${groupId}/request`),
+
+  /** Withdraw the current user's pending application. */
+  withdrawRequest: (requestId) =>
+    request("POST", `/member/enrollment-requests/${requestId}/withdraw`),
+
+  /** Pending applications for the instructor's assigned classes. */
+  listTeachingRequests: (query = {}) =>
+    request("GET", "/teaching/enrollment-requests", { query }),
+
+  /** Approve or reject a pending application. */
+  reviewRequest: (requestId, decision, rejectionReason = null) =>
+    request("POST", `/teaching/enrollment-requests/${requestId}/review`, {
+      body: {
+        decision,
+        rejectionReason,
+      },
+    }),
+};
+
+
 // ---- Teaching (instructors) ----
 
 export const teachingApi = {
   /** → { groups, upcoming } */
   overview: () => request("GET", "/teaching"),
+
   /** → { id, name, discipline, level, participants } */
   participants: (groupId) => request("GET", `/teaching/groups/${groupId}`),
+
+  /** Completed sessions → { items, page, pageSize, total, totalPages } */
+  attendanceSessions: (groupId, query = {}) =>
+    request("GET", `/teaching/groups/${groupId}/attendance-sessions`, {
+      query,
+    }),
+
+  /** → { session, participants, totals } */
+  getAttendance: (sessionId) =>
+    request("GET", `/teaching/sessions/${sessionId}/attendance`),
+
+  /** entries: [{ enrollmentId, status }] */
+  saveAttendance: (sessionId, entries) =>
+    request("POST", `/teaching/sessions/${sessionId}/attendance`, {
+      body: { entries },
+    }),
 };
 
 // ---- People (admins) ----

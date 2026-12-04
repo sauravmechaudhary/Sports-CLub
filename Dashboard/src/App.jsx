@@ -26,9 +26,12 @@ import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { SignUpDonePage } from "@/pages/auth/SignUpDonePage";
 import { SignUpPage } from "@/pages/auth/SignUpPage";
 import { CalendarPage } from "@/pages/calendar/CalendarPage";
+import { ClassesPage } from "@/pages/member/ClassesPage";
 import { ProfilePage } from "@/pages/profile/ProfilePage";
 import { ParticipantsPage } from "@/pages/teaching/ParticipantsPage";
 import { TeachingPage } from "@/pages/teaching/TeachingPage";
+import { AttendanceSessionsPage } from "@/pages/teaching/AttendanceSessionsPage";
+import { AttendancePage } from "@/pages/teaching/AttendancePage";
 
 /**
  * All pages. Who may open a page is checked here for the UI only; the API checks
@@ -66,8 +69,21 @@ export function App() {
           >
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route element={<RequireAuth roles={["MEMBER", "INSTRUCTOR"]} />}>
+              <Route path="classes" element={<ClassesPage />} />
+            </Route>
             <Route element={<RequireAuth roles={["INSTRUCTOR"]} />}>
               <Route path="teaching" element={<TeachingPage />} />
+
+              <Route
+                path="teaching/groups/:groupId/attendance"
+                element={<AttendanceSessionsPage />}
+              />
+
+              <Route
+                path="teaching/groups/:groupId/attendance/:sessionId"
+                element={<AttendancePage />}
+              />
             </Route>
             <Route element={<RequireAuth roles={["INSTRUCTOR", "ADMIN"]} />}>
               <Route path="teaching/:groupId" element={<ParticipantsPage />} />

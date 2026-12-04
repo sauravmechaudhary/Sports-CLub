@@ -6,6 +6,23 @@ import { ApiError } from "./client";
  * the frontend organises its texts.
  */
 const ERROR_MESSAGES = {
+  sessionCancelled: "Attendance.errors.sessionCancelled",
+  sessionNotEnded: "Attendance.errors.sessionNotEnded",
+  enrollmentNotFound: "Attendance.errors.enrollmentNotFound",
+  enrollmentAfterSession: "Attendance.errors.enrollmentAfterSession",
+  invalidAttendanceStatus: "Attendance.errors.invalidAttendanceStatus",
+  duplicateAttendanceEntry: "Attendance.errors.duplicateAttendanceEntry",
+  groupNotFound: "Enrollment.errors.groupNotFound",
+  groupNotAvailable: "Enrollment.errors.groupNotAvailable",
+  alreadyTeachingGroup: "Enrollment.errors.alreadyTeachingGroup",
+  noAssignedInstructor: "Enrollment.errors.noAssignedInstructor",
+  alreadyEnrolled: "Enrollment.errors.alreadyEnrolled",
+  requestAlreadyPending: "Enrollment.errors.requestAlreadyPending",
+  requestNotFound: "Enrollment.errors.requestNotFound",
+  requestAlreadyResolved: "Enrollment.errors.requestAlreadyResolved",
+  applicantNotEligible: "Enrollment.errors.applicantNotEligible",
+  invalidDecision: "Enrollment.errors.invalidDecision",
+  forbidden: "Enrollment.errors.forbidden",
   network: "ErrorPage.network",
   validation: "Validation.fixErrors",
   invalidCredentials: "Auth.login.invalid",

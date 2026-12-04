@@ -23,6 +23,7 @@ import { cx } from "@/lib/cx";
 
 const ITEMS = {
   calendar: { key: "calendar", href: "/calendar", icon: CalendarDays },
+  classes: { key: "classes", href: "/classes", icon: Layers },
   teaching: { key: "teaching", href: "/teaching", icon: GraduationCap },
   profile: { key: "profile", href: "/profile", icon: UserRound },
   people: { key: "people", href: "/admin/people", icon: Users },
@@ -38,8 +39,8 @@ const ITEMS = {
 // What each role sees. The bottom bar on phones has room for at most five items, so
 // admins get a "More" page with the rest.
 const SIDEBAR = {
-  MEMBER: ["calendar", "profile"],
-  INSTRUCTOR: ["calendar", "teaching", "profile"],
+  MEMBER: ["calendar", "classes", "profile"],
+  INSTRUCTOR: ["calendar", "classes", "teaching", "profile"],
   ADMIN: [
     "calendar",
     "people",
@@ -53,8 +54,8 @@ const SIDEBAR = {
   ],
 };
 const BOTTOM_BAR = {
-  MEMBER: ["calendar", "profile"],
-  INSTRUCTOR: ["calendar", "teaching", "profile"],
+  MEMBER: ["calendar", "classes", "profile"],
+  INSTRUCTOR: ["calendar", "classes", "teaching", "profile"],
   ADMIN: ["calendar", "people", "groups", "sessions", "more"],
 };
 
@@ -79,10 +80,13 @@ export function AppNav({ role, name }) {
     <>
       {/* Phones: top bar with the app name, language and log out */}
       <header className="flex items-center justify-between gap-2 bg-navy px-4 py-2 text-white md:hidden">
-        <span className="flex min-w-0 items-center gap-2 font-display text-lg font-bold uppercase leading-tight tracking-wide">
+        <a
+          href={`${SITE_URL}/`}
+          className="flex min-w-0 items-center gap-2 font-display text-lg font-bold uppercase leading-tight tracking-wide transition-opacity hover:opacity-80"
+        >
           <Logo />
           {t("appName")}
-        </span>
+        </a>
         <div className="flex shrink-0 items-center gap-1">
           <LanguageSwitcher tone="dark" />
           {/* Icon only, so the app name has room on narrow phones. */}
@@ -92,10 +96,13 @@ export function AppNav({ role, name }) {
 
       {/* Desktop: sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-navy text-white md:sticky md:top-0 md:flex md:h-dvh">
-        <div className="flex items-center gap-2.5 px-6 py-5 font-display text-xl font-bold uppercase leading-tight tracking-wide">
+        <a
+          href={`${SITE_URL}/`}
+          className="flex items-center gap-2.5 px-6 py-5 font-display text-xl font-bold uppercase leading-tight tracking-wide transition-opacity hover:opacity-80"
+        >
           <Logo />
           {t("appName")}
-        </div>
+        </a>
         <nav aria-label={t("main")} className="flex-1 overflow-y-auto px-3">
           <ul className="flex flex-col gap-1">
             {SIDEBAR[role].map((key) => {
