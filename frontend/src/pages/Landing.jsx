@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';
-import { WEEKLY_SCHEDULE, nextSession } from '../data/clubInfo.js';
+import { WEEKLY_SCHEDULE } from '../data/clubInfo.js';
+import NextTraining from '../components/public/NextTraining.jsx';
 import { locale, capitalize } from '../lib/dates.js';
 import { useAuthLink } from '../lib/authLinks.js';
 import LevelBadge from '../components/LevelBadge.jsx';
@@ -13,7 +14,6 @@ export default function Landing() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const authLink = useAuthLink();
-  const next = nextSession(1); // next Beginner training
   const dayName = (day) => capitalize(new Date(2026, 10, 1 + day).toLocaleDateString(locale(i18n.language), { weekday: 'long' })); // Nov 1 2026 is a Sunday
 
   return (
@@ -38,13 +38,7 @@ export default function Landing() {
 
         <div className="rounded-3xl bg-white p-3 shadow-[0_24px_60px_rgba(20,26,43,0.12)]">
           <div className="aspect-[5/4] rounded-2xl bg-navy bg-cover" style={{ backgroundImage: "url('/login-bg.avif')", backgroundPosition: '30% center' }} />
-          {next && (
-            <div className="flex flex-col gap-1 px-2.5 pb-2 pt-4">
-              <span className="kicker">{t('public.home.nextBeginner')}</span>
-              <b className="text-lg">{dayName(next.day)} {next.start}–{next.end}</b>
-              <span className="text-sm text-gray-500">{t('public.home.withInstructor', { name: next.instructor })}</span>
-            </div>
-          )}
+          <NextTraining />
         </div>
       </section>
 

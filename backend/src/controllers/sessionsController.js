@@ -144,9 +144,11 @@ async function listSessions(req, res) {
                 starts_at,
                 ends_at,
                 status,
+                is_public,
                 class_groups!inner (
                     id,
-                    name
+                    name,
+                    is_public
                 ),
                 profiles!class_sessions_instructor_id_fkey (
                     id,
@@ -241,9 +243,11 @@ async function listSessions(req, res) {
                 session.ends_at
             ).toISOString(),
             status: session.status,
-            classGroup: nameRef(
-                session.class_groups
-            ),
+            isPublic: session.is_public,
+            classGroup: {
+                ...nameRef(session.class_groups),
+                isPublic: session.class_groups.is_public
+            },
             instructor: personRef(
                 session.profiles
             )
@@ -290,12 +294,14 @@ async function getSession(req, res) {
                 starts_at,
                 ends_at,
                 status,
+                is_public,
                 note,
                 instructor_id,
                 class_groups!inner (
                     id,
                     name,
                     location,
+                    is_public,
                     disciplines (
                         id,
                         name
@@ -342,6 +348,7 @@ async function getSession(req, res) {
                 session.ends_at
             ).toISOString(),
             status: session.status,
+            isPublic: session.is_public,
             note: session.note,
             instructorId: session.instructor_id,
             instructor: personRef(
@@ -353,6 +360,7 @@ async function getSession(req, res) {
             classGroup: {
                 id: group.id,
                 name: group.name,
+                isPublic: group.is_public,
                 discipline: nameRef(
                     group.disciplines
                 ),
@@ -390,10 +398,19 @@ async function updateSession(req, res) {
             startTime,
             endTime,
             instructorId,
-            note
+            note,
+            isPublic
         } = req.body ?? {};
 
         const fieldErrors = {};
+
+        // Validate optional public visibility.
+        if (
+            isPublic !== undefined &&
+            typeof isPublic !== "boolean"
+        ) {
+            fieldErrors.isPublic = ["invalid"];
+        }
 
         const validTime = (value) =>
             typeof value === "string" &&
@@ -471,7 +488,8 @@ async function updateSession(req, res) {
                 p_end_time: endTime,
                 p_instructor_id: normalizedInstructorId,
                 p_note: normalizedNote,
-                p_actor_id: req.user.id
+                p_actor_id: req.user.id,
+                p_is_public: isPublic ?? null
             }
         );
 

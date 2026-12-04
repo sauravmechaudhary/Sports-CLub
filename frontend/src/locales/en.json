@@ -257,6 +257,13 @@
     "weak_password": "Your password does not meet all the rules yet. Check the list under the password."
   },
   "public": {
+    "instructorCarousel": "Instructor carousel",
+    "previousInstructors": "Previous instructors",
+    "nextInstructors": "Next instructors",
+    "pauseInstructors": "Pause",
+    "resumeInstructors": "Resume",
+    "instructorPage": "Page {{page}} of {{total}}",
+    "instructorRange": "Showing {{first}}–{{last}} of {{total}} instructors",
     "nav": {
       "home": "Home",
       "about": "About us",
@@ -308,6 +315,11 @@
       "title": "Seven sword arts. One club.",
       "lead": "From longsword and rapier to saber, gekiken and wrestling. Book trainings online, see who is on the floor, and move up from Beginner to Advanced with your instructor.",
       "nextBeginner": "Next Beginner training",
+      "nextTraining": "Next training",
+      "trainingLoading": "Loading upcoming training...",
+      "noUpcomingTraining": "No upcoming training scheduled.",
+      "trainingUnavailable": "Training information is temporarily unavailable.",
+      "helsinkiTime": "Helsinki time",
       "withInstructor": "with {{name}}",
       "howKicker": "How it works",
       "howTitle": "From first class to Advanced",

@@ -78,6 +78,9 @@ export function GroupPage() {
           <span className="flex flex-wrap items-center gap-2">
             {group.discipline?.name} · {group.level?.name}
             {!group.isActive && <Badge tone="red">{t("inactive")}</Badge>}
+            {group.isPublic === false && (
+              <Badge>{t("private")}</Badge>
+            )}
           </span>
         }
         back={{ href: "/admin/groups", label: t("title") }}

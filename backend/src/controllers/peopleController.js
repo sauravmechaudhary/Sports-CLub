@@ -206,6 +206,7 @@ async function listInstructors(req, res) {
     }
 }
 
+
 async function getPerson(req, res) {
     try {
         const { id } = req.params;
@@ -255,24 +256,36 @@ async function getPerson(req, res) {
 
         const disciplineIds = [
             ...new Set(
-                interestsResult.data.map(item => item.discipline_id)
+                interestsResult.data.map(
+                    item => item.discipline_id
+                )
             )
         ];
 
         const groupIds = [
             ...new Set([
-                ...teachingResult.data.map(item => item.class_group_id),
-                ...enrollmentsResult.data.map(item => item.class_group_id)
+                ...teachingResult.data.map(
+                    item => item.class_group_id
+                ),
+                ...enrollmentsResult.data.map(
+                    item => item.class_group_id
+                )
             ])
         ];
 
-        const [disciplinesResult, groupsResult] = await Promise.all([
+        const [
+            disciplinesResult,
+            groupsResult
+        ] = await Promise.all([
             disciplineIds.length
                 ? supabase
                     .from("disciplines")
                     .select("id, name")
                     .in("id", disciplineIds)
-                : Promise.resolve({ data: [], error: null }),
+                : Promise.resolve({
+                    data: [],
+                    error: null
+                }),
 
             groupIds.length
                 ? supabase
@@ -284,11 +297,19 @@ async function getPerson(req, res) {
                         levels (id, name)
                     `)
                     .in("id", groupIds)
-                : Promise.resolve({ data: [], error: null })
+                : Promise.resolve({
+                    data: [],
+                    error: null
+                })
         ]);
 
-        if (disciplinesResult.error) throw disciplinesResult.error;
-        if (groupsResult.error) throw groupsResult.error;
+        if (disciplinesResult.error) {
+            throw disciplinesResult.error;
+        }
+
+        if (groupsResult.error) {
+            throw groupsResult.error;
+        }
 
         const disciplines = disciplinesResult.data || [];
         const groups = groupsResult.data || [];
@@ -311,13 +332,16 @@ async function getPerson(req, res) {
         });
 
         const sortGroups = items =>
-            items.sort((a, b) => compareText(a.name, b.name));
+            items.sort(
+                (a, b) => compareText(a.name, b.name)
+            );
 
         const teachingGroups = sortGroups(
             groups
                 .filter(group =>
                     teachingResult.data.some(
-                        item => item.class_group_id === group.id
+                        item =>
+                            item.class_group_id === group.id
                     )
                 )
                 .map(groupRef)
@@ -327,11 +351,21 @@ async function getPerson(req, res) {
             groups
                 .filter(group =>
                     enrollmentsResult.data.some(
-                        item => item.class_group_id === group.id
+                        item =>
+                            item.class_group_id === group.id
                     )
                 )
                 .map(groupRef)
         );
+
+        // Instructor profile information:
+        // visible to the instructor and administrators only.
+        const canViewInstructorProfile =
+            person.role === "INSTRUCTOR" &&
+            (
+                req.user?.id === person.id ||
+                req.user?.role === "ADMIN"
+            );
 
         return res.json({
             id: person.id,
@@ -346,19 +380,37 @@ async function getPerson(req, res) {
             gdprConsentAt: person.gdpr_consent_at,
             approvedAt: person.approved_at,
             createdAt: person.created_at,
+
+            ...(canViewInstructorProfile && {
+                bioEn: person.bio_en || "",
+                bioFi: person.bio_fi || "",
+                publicProfileConsent:
+                    person.public_profile_consent === true,
+                isPublicInstructor:
+                    person.is_public_instructor === true,
+                avatarUpdatedAt:
+                    person.avatar_updated_at || null
+            }),
+
             interests: disciplines.map(item => ({
                 id: item.id,
                 name: item.name
             })),
+
             teachingGroups,
             enrollments
         });
 
     } catch (error) {
-        console.error("Get person error:", error.message);
+        console.error(
+            "Get person error:",
+            error.message
+        );
+
         return sendError(res, 500, "serverError");
     }
 }
+
 async function updatePerson(req, res) {
     try {
         const { id } = req.params;
@@ -659,6 +711,100 @@ async function approvePerson(req, res) {
 
     } catch (error) {
         console.error("Approve person error:", error.message);
+        return sendError(res, 500, "serverError");
+    }
+}
+
+// Administrator approval of an instructor's public profile.
+async function setPublicInstructorApproval(req, res) {
+    try {
+        const { id } = req.params;
+        const { approved } = req.body || {};
+
+        if (typeof approved !== "boolean") {
+            return sendError(res, 422, "validation");
+        }
+
+        const { data: person, error: lookupError } = await supabase
+            .from("profiles")
+            .select("id, role, status, public_profile_consent, is_public_instructor")
+            .eq("id", id)
+            .maybeSingle();
+
+        if (lookupError) throw lookupError;
+
+        if (!person) {
+            return sendError(res, 404, "personNotFound");
+        }
+
+        if (person.role !== "INSTRUCTOR") {
+            return sendError(res, 409, "invalidRole");
+        }
+
+        if (approved) {
+            if (person.status !== "ACTIVE") {
+                return sendError(res, 409, "notActive");
+            }
+
+            if (person.public_profile_consent !== true) {
+                return sendError(res, 409, "publicationConsentRequired");
+            }
+        }
+
+        if (person.is_public_instructor === approved) {
+            return res.status(204).send();
+        }
+
+        let query = supabase
+            .from("profiles")
+            .update({
+                is_public_instructor: approved
+            })
+            .eq("id", id)
+            .eq("role", "INSTRUCTOR");
+
+        if (approved) {
+            query = query
+                .eq("status", "ACTIVE")
+                .eq("public_profile_consent", true);
+        }
+
+        const { data, error: updateError } = await query
+            .select("id")
+            .maybeSingle();
+
+        if (updateError) throw updateError;
+
+        if (!data) {
+            return sendError(res, 409, "publicationConsentRequired");
+        }
+
+        const { error: auditError } = await supabase
+            .from("audit_logs")
+            .insert({
+                actor_id: req.user.id,
+                action: approved
+                    ? "instructor.publicProfileApproved"
+                    : "instructor.publicProfileRevoked",
+                entity_type: "User",
+                entity_id: id,
+                details: {
+                    approved,
+                    consent: person.public_profile_consent
+                }
+            });
+
+        if (auditError) throw auditError;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(204).send();
+
+    } catch (error) {
+        console.error(
+            "Public instructor approval error:",
+            error.message
+        );
+
         return sendError(res, 500, "serverError");
     }
 }
@@ -1226,6 +1372,7 @@ module.exports = {
     updatePerson,
     changePersonRole,
     approvePerson,
+    setPublicInstructorApproval,
     pausePerson,
     reactivatePerson,
     removePerson,

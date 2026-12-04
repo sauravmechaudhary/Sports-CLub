@@ -26,6 +26,7 @@ export const classGroupSchema = z.object({
   disciplineId: idField,
   levelId: idField,
   isActive: checkboxField,
+  isPublic: checkboxField,
 });
 
 export const addInstructorSchema = z.object({

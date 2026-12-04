@@ -34,6 +34,7 @@ async function listGroups(req, res) {
                 id,
                 name,
                 is_active,
+                is_public,
                 disciplines (
                     id,
                     name
@@ -68,6 +69,7 @@ async function listGroups(req, res) {
             id: group.id,
             name: group.name,
             isActive: group.is_active,
+            isPublic: group.is_public,
 
             discipline: group.disciplines,
             level: group.levels,
@@ -130,6 +132,7 @@ async function getGroup(req, res) {
                     description,
                     location,
                     is_active,
+                    is_public,
                     disciplines (
                         id,
                         name
@@ -213,6 +216,7 @@ async function getGroup(req, res) {
                     starts_at,
                     ends_at,
                     status,
+                    is_public,
                     profiles!class_sessions_instructor_id_fkey (
                         id,
                         first_name,
@@ -272,6 +276,7 @@ async function getGroup(req, res) {
             startsAt: session.starts_at,
             endsAt: session.ends_at,
             status: session.status,
+            isPublic: session.is_public,
             instructor: personRef(session.profiles)
         }));
 
@@ -282,6 +287,7 @@ async function getGroup(req, res) {
             description: group.description,
             location: group.location,
             isActive: group.is_active,
+            isPublic: group.is_public,
             discipline: group.disciplines,
             level: group.levels,
             instructors,

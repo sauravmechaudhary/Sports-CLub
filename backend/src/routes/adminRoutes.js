@@ -1,3 +1,7 @@
+const {
+    getInstructorAvatarForAdmin
+} = require("../controllers/profileAvatarController");
+
 const { downloadExport } = require("../controllers/exportController");
 const express = require("express");
 const requireAdmin = require("../middleware/requireAdmin");
@@ -34,6 +38,7 @@ const {
     updatePerson,
     changePersonRole,
     approvePerson,
+    setPublicInstructorApproval,
     pausePerson,
     reactivatePerson,
     removePerson,
@@ -44,6 +49,7 @@ const {
 const {
     generateSessions
 } = require("../controllers/sessionGenerationController");
+
 
 const router = express.Router();
 
@@ -63,6 +69,17 @@ router.get("/people/pending-count", requireAdmin, pendingCount);
 router.get("/people", requireAdmin, listPeople);
 router.get("/instructors", requireAdmin, listInstructors);
 router.get("/people/:id", requireAdmin, getPerson);
+router.get(
+    "/people/:id/avatar",
+    requireAdmin,
+    getInstructorAvatarForAdmin
+);
+// Approve or revoke an instructor's public profile.
+router.patch(
+    "/people/:id/public-profile",
+    requireAdmin,
+    setPublicInstructorApproval
+);
 router.patch("/people/:id", requireAdmin, updatePerson);
 router.patch("/people/:id/role", requireAdmin, changePersonRole);
 router.post("/people/:id/approve", requireAdmin, approvePerson);
@@ -73,12 +90,15 @@ router.post("/people/:id/password-link", requireAdmin, sendPasswordLink);
 router.post("/people/:id/anonymize", requireAdmin, anonymizePerson);
 router.post("/people", requireAdmin, createPerson);
 
+
 // Class groups management
 router.get("/groups", requireAdmin, listGroups);
 router.get("/groups/:id", requireAdmin, getGroup);
 router.post("/groups", requireAdmin, createGroup);
 router.patch("/groups/:id", requireAdmin, updateGroup);
 router.delete("/groups/:id", requireAdmin, deleteGroup);
+
+
 
 // Instructor management
 router.post(

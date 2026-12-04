@@ -64,8 +64,32 @@ export const calendarApi = {
 
 export const profileApi = {
   get: () => request("GET", "/profile"),
+
   updateContact: ({ phone, emergencyContact }) =>
     request("PATCH", "/profile/contact", { body: { phone, emergencyContact } }),
+
+  updateInstructorProfile: (values) =>
+    request("PATCH", "/profile/instructor", { body: values }),
+
+  getAvatar: async () => {
+    const response = await request("GET", "/profile/avatar", {
+      raw: true,
+    });
+    return response.blob();
+  },
+
+  uploadAvatar: (file) => {
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    return request("POST", "/profile/avatar", {
+      body: formData,
+    });
+  },
+
+  deleteAvatar: () =>
+    request("DELETE", "/profile/avatar"),
+
   changePassword: ({ currentPassword, newPassword }) =>
     request("POST", "/profile/password", {
       body: { currentPassword, newPassword },
@@ -84,11 +108,24 @@ export const teachingApi = {
 // ---- People (admins) ----
 
 export const peopleApi = {
+  getInstructorAvatar: async (id) => {
+    const response = await request(
+        "GET",
+        `/admin/people/${id}/avatar`,
+        { raw: true }
+    );
+
+    return response.blob();
+},
   /** query: { q?, role?, status?, disciplineId?, page? } → { items, total, page, pageCount } */
   list: (query) => request("GET", "/admin/people", { query }),
   /** → { count } */
   pendingCount: () => request("GET", "/admin/people/pending-count"),
   get: (id) => request("GET", `/admin/people/${id}`),
+    setPublicProfileApproval: (id, approved) =>
+    request("PATCH", `/admin/people/${id}/public-profile`, {
+      body: { approved },
+    }),
   /** → { id } */
   create: (values) => request("POST", "/admin/people", { body: values }),
   update: (id, values) =>

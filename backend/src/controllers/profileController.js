@@ -84,6 +84,94 @@ async function updateContact(req, res) {
     }
 }
 
+
+// Update an instructor's public biography and publication consent.
+async function updateInstructorProfile(req, res) {
+    try {
+        const id = req.user.id;
+
+        if (req.user.role !== "INSTRUCTOR") {
+            return res.status(403).json({
+                error: "forbidden"
+            });
+        }
+
+        const {
+            bioEn,
+            bioFi,
+            publicProfileConsent
+        } = req.body || {};
+
+        const errors = {};
+
+        if (typeof bioEn !== "string") {
+            errors.bioEn = ["validation"];
+        } else if (bioEn.trim().length > 500) {
+            errors.bioEn = ["tooLong"];
+        }
+
+        if (typeof bioFi !== "string") {
+            errors.bioFi = ["validation"];
+        } else if (bioFi.trim().length > 500) {
+            errors.bioFi = ["tooLong"];
+        }
+
+        if (typeof publicProfileConsent !== "boolean") {
+            errors.publicProfileConsent = ["validation"];
+        }
+
+        if (Object.keys(errors).length > 0) {
+            return res.status(422).json({
+                error: "validation",
+                fieldErrors: errors
+            });
+        }
+
+        const { error: updateError } = await supabase
+            .from("profiles")
+            .update({
+                bio_en: bioEn.trim() || null,
+                bio_fi: bioFi.trim() || null,
+                public_profile_consent: publicProfileConsent
+            })
+            .eq("id", id)
+            .eq("role", "INSTRUCTOR");
+
+        if (updateError) throw updateError;
+
+        const { error: auditError } = await supabase
+            .from("audit_logs")
+            .insert({
+                actor_id: id,
+                action: "profile.updateInstructorProfile",
+                entity_type: "User",
+                entity_id: id,
+                details: {
+                    fields: [
+                        "bio_en",
+                        "bio_fi",
+                        "public_profile_consent"
+                    ]
+                }
+            });
+
+        if (auditError) throw auditError;
+
+        res.setHeader("Cache-Control", "private, no-store");
+        return res.status(204).send();
+
+    } catch (error) {
+        console.error(
+            "Update instructor profile error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            error: "serverError"
+        });
+    }
+}
+
 // Change own password.
 async function changePassword(req, res) {
     let verificationClient;
@@ -251,5 +339,6 @@ if (signOutError) {
 
 module.exports = {
     updateContact,
+    updateInstructorProfile,
     changePassword
 };

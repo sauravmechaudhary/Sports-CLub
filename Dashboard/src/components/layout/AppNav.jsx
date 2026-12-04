@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import {
   CalendarDays,
   Clock,
@@ -167,7 +168,10 @@ function LogoutButton({ label, iconOnly = false }) {
   return (
     <button
       type="button"
-      onClick={() => logout()}
+      onClick={async () => {
+        await logout();
+        window.location.replace(`${SITE_URL}/?auth=login`);
+      }}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
       className={cx(

@@ -1,10 +1,14 @@
+
 // Building blocks shared by the public pages.
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+
 import LevelBadge from '../LevelBadge.jsx';
 import { LEVELS } from '../../lib/levels.js';
-import { INSTRUCTORS, DISCIPLINES, initials } from '../../data/clubInfo.js';
+import { DISCIPLINES, initials } from '../../data/clubInfo.js';
 import { useAuthLink } from '../../lib/authLinks.js';
+import { api } from '../../lib/api.js';
 
 // Small gold label + big serif title + optional text
 export function SectionHead({ kicker, title, text }) {
@@ -26,53 +30,347 @@ export function Section({ alt = false, children }) {
   );
 }
 
-// "What we teach": one card per discipline (list in src/data/clubInfo.js)
+// "What we teach": one card per discipline.
 export function DisciplineGrid() {
   const { t } = useTranslation();
+
   return (
     <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
       {DISCIPLINES.map((key, i) => (
-        <div key={key} className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-5">
-          <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[#e8ecf4] text-sm font-bold text-brand">{i + 1}</span>
-          <b className="text-[17px] leading-snug">{t(`public.disciplines.${key}`)}</b>
+        <div
+          key={key}
+          className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-5"
+        >
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[#e8ecf4] text-sm font-bold text-brand">
+            {i + 1}
+          </span>
+          <b className="text-[17px] leading-snug">
+            {t(`public.disciplines.${key}`)}
+          </b>
         </div>
       ))}
     </div>
   );
 }
-
 
 // One card per level: Beginner ... Advanced
 export function LevelCards() {
   const { t } = useTranslation();
+
   return (
     <div className="grid gap-3.5 sm:grid-cols-3">
       {LEVELS.map((level) => (
-        <div key={level} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-5">
+        <div
+          key={level}
+          className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-5"
+        >
           <LevelBadge level={level} />
-          <p className="text-[15px] leading-relaxed text-gray-500">{t(`public.levelText.${level}`)}</p>
+          <p className="text-[15px] leading-relaxed text-gray-500">
+            {t(`public.levelText.${level}`)}
+          </p>
         </div>
       ))}
     </div>
   );
 }
 
-// Instructor list. wide = cards (About us: 2 in a row on a phone, 4 on a computer), otherwise a stacked list (Home).
+// Instructor list.
+// wide = cards (About us: 2 in a row on a phone, 4 on a computer),
+// otherwise a stacked list (Home).
 export function InstructorList({ wide = false }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const [instructors, setInstructors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  const getPageSize = () =>
+    window.innerWidth >= 1024 ? 4 :
+    window.innerWidth >= 640 ? 2 : 1;
+
+  const [pageSize, setPageSize] = useState(getPageSize);
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touchStart, setTouchStart] = useState(null);
+
+  const pageCount = Math.ceil(instructors.length / pageSize);
+  const currentPage = Math.min(page, Math.max(0, pageCount - 1));
+
+  function movePage(direction) {
+    if (pageCount <= 1) return;
+    setPage(previous =>
+      (Math.min(previous, pageCount - 1) + direction + pageCount) % pageCount
+    );
+  }
+
+  useEffect(() => {
+    function resize() {
+      setPageSize(getPageSize());
+      setPage(0);
+    }
+
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  useEffect(() => {
+    const preference = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    );
+
+    function changed(event) {
+      if (event.matches) setPaused(true);
+    }
+
+    preference.addEventListener('change', changed);
+    return () => preference.removeEventListener('change', changed);
+  }, []);
+
+  useEffect(() => {
+    if (paused || hovered || focused || pageCount <= 1) return;
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setPage(previous =>
+          (Math.min(previous, pageCount - 1) + 1) % pageCount
+        );
+      }
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [paused, hovered, focused, pageCount, currentPage]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadInstructors() {
+      try {
+        const result = await api('/public/instructors');
+
+        if (active) {
+          setInstructors(result?.instructors || []);
+          setFailed(false);
+        }
+      } catch (error) {
+        console.error('Loading public instructors failed:', error);
+
+        if (active) {
+          setFailed(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadInstructors();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <p className="text-sm text-gray-500">
+        {t('public.instructorsLoading', 'Loading instructors...')}
+      </p>
+    );
+  }
+
+  if (failed) {
+    return (
+      <p className="text-sm text-gray-500">
+        {t(
+          'public.instructorsUnavailable',
+          'Instructors are temporarily unavailable.'
+        )}
+      </p>
+    );
+  }
+
+  if (instructors.length === 0) {
+    return (
+      <p className="text-sm text-gray-500">
+        {t('public.noPublicInstructors', 'No instructors are currently listed.')}
+      </p>
+    );
+  }
+
+  const isFinnish = i18n.language.startsWith('fi');
+
+  const visibleInstructors = instructors.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize
+  );
+
   return (
-    <div className={wide ? 'grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4' : 'flex flex-col gap-3'}>
-      {INSTRUCTORS.map((i) => (
-        <div key={i.name} className={`flex gap-3.5 rounded-2xl border border-line bg-white ${wide ? 'flex-col p-4 sm:p-6' : 'items-center p-4'}`}>
-          <span className={`grid flex-none place-items-center rounded-full bg-[#e8ecf4] font-bold text-brand ${wide ? 'h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-xl' : 'h-11 w-11'}`}>
-            {initials(i.name)}
-          </span>
-          <span>
-            <b className="block">{i.name}</b>
-            <span className="text-sm text-gray-500">{t('public.teachesUpTo', { level: t(`levels.${i.maxLevel}`) })}</span>
-          </span>
+    <div
+      role="region"
+      aria-label={t('public.instructorCarousel')}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocused(false);
+        }
+      }}
+      onTouchStart={(event) => {
+        setTouchStart(event.touches[0].clientX);
+        setPaused(true);
+      }}
+      onTouchCancel={() => setTouchStart(null)}
+      onTouchEnd={(event) => {
+        if (touchStart === null) return;
+
+        const distance =
+          touchStart - event.changedTouches[0].clientX;
+
+        if (Math.abs(distance) > 50) {
+          movePage(distance > 0 ? 1 : -1);
+        }
+
+        setTouchStart(null);
+      }}
+    >
+    <div
+      aria-live={paused ? 'polite' : 'off'}
+      className={
+        wide
+          ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
+          : 'flex flex-col gap-3'
+      }
+    >
+      {visibleInstructors.map((instructor) => {
+        const name = `${instructor.firstName} ${instructor.lastName}`;
+
+        const biography = isFinnish
+          ? instructor.bioFi || instructor.bioEn
+          : instructor.bioEn || instructor.bioFi;
+
+        return (
+          <div
+            key={instructor.id}
+            className={`flex gap-3.5 rounded-2xl border border-line bg-white ${
+              wide ? 'flex-col items-center p-5 text-center sm:p-6' : 'items-start p-5'
+            }`}
+          >
+            <span
+              className={`grid flex-none place-items-center overflow-hidden rounded-full bg-[#e8ecf4] font-bold text-brand ${
+                wide
+                  ? 'h-24 w-24 text-2xl sm:h-28 sm:w-28 sm:text-3xl'
+                  : 'h-16 w-16 text-xl'
+              }`}
+            >
+              {instructor.avatarUrl ? (
+                <img
+                  src={instructor.avatarUrl}
+                  alt={name}
+                  className="h-full w-full rounded-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                initials(name)
+              )}
+            </span>
+
+            <span className="min-w-0">
+              <b className={`block ${wide ? "text-lg" : "text-base"}`}>{name}</b>
+
+              {biography && (
+                <span className="mt-2 block break-words text-sm leading-relaxed text-gray-500">
+                  {biography}
+                </span>
+              )}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+
+    {pageCount > 1 && (
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+
+        <button
+          type="button"
+          aria-label={t('public.previousInstructors')}
+          onClick={() => {
+            setPaused(true);
+            movePage(-1);
+          }}
+          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-xl text-brand hover:bg-[#e8ecf4]"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          {Array.from({ length: pageCount }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-label={t('public.instructorPage', {
+                page: index + 1,
+                total: pageCount
+              })}
+              aria-current={currentPage === index ? 'true' : undefined}
+              onClick={() => {
+                setPaused(true);
+                setPage(index);
+              }}
+              className="grid h-8 w-8 place-items-center rounded-full"
+            >
+              <span
+                className={`h-2.5 rounded-full transition-all motion-reduce:transition-none ${
+                  currentPage === index
+                    ? 'w-5 bg-[#c6a354]'
+                    : 'w-2.5 bg-gray-300'
+                }`}
+              />
+            </button>
+          ))}
         </div>
-      ))}
+
+        <button
+          type="button"
+          aria-label={t('public.nextInstructors')}
+          onClick={() => {
+            setPaused(true);
+            movePage(1);
+          }}
+          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-xl text-brand hover:bg-[#e8ecf4]"
+        >
+          <span aria-hidden="true">›</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPaused(previous => !previous)}
+          className="rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold text-brand hover:bg-[#e8ecf4]"
+        >
+          {paused
+            ? t('public.resumeInstructors')
+            : t('public.pauseInstructors')}
+        </button>
+
+        <p className="w-full text-center text-xs text-gray-500">
+          {t('public.instructorRange', {
+            first: currentPage * pageSize + 1,
+            last: Math.min(
+              (currentPage + 1) * pageSize,
+              instructors.length
+            ),
+            total: instructors.length
+          })}
+        </p>
+
+      </div>
+    )}
     </div>
   );
 }
@@ -80,12 +378,15 @@ export function InstructorList({ wide = false }) {
 // Three question cards
 export function FaqGrid() {
   const { t } = useTranslation();
+
   return (
     <div className="grid gap-4 md:grid-cols-3">
       {['sword', 'age', 'join'].map((key) => (
         <div key={key} className="rounded-2xl border border-line bg-white p-5">
           <h3 className="mb-2 font-semibold">{t(`public.faq.${key}.q`)}</h3>
-          <p className="leading-relaxed text-gray-500">{t(`public.faq.${key}.a`)}</p>
+          <p className="leading-relaxed text-gray-500">
+            {t(`public.faq.${key}.a`)}
+          </p>
         </div>
       ))}
     </div>
@@ -96,6 +397,7 @@ export function FaqGrid() {
 export function JoinBanner({ title, text, showLogin = true }) {
   const { t } = useTranslation();
   const authLink = useAuthLink();
+
   return (
     <div className="mx-auto mb-16 max-w-6xl px-4 sm:mb-20 sm:px-6">
       <div className="flex flex-col gap-6 rounded-3xl bg-brand p-8 text-white sm:p-10 md:flex-row md:items-center md:justify-between">
@@ -103,9 +405,23 @@ export function JoinBanner({ title, text, showLogin = true }) {
           <h2 className="font-serif text-3xl font-semibold">{title}</h2>
           <p className="mt-2 text-white/80">{text}</p>
         </div>
+
         <div className="flex flex-wrap gap-3">
-                        <Link to={authLink('signup')} className="btn-round bg-white text-brand hover:bg-white/90">{t('public.join')}</Link>
-          {showLogin && <Link to={authLink('login')} className="btn-round-ghost border-white/40 text-white hover:bg-white/10">{t('auth.login')}</Link>}
+          <Link
+            to={authLink('signup')}
+            className="btn-round bg-white text-brand hover:bg-white/90"
+          >
+            {t('public.join')}
+          </Link>
+
+          {showLogin && (
+            <Link
+              to={authLink('login')}
+              className="btn-round-ghost border-white/40 text-white hover:bg-white/10"
+            >
+              {t('auth.login')}
+            </Link>
+          )}
         </div>
       </div>
     </div>

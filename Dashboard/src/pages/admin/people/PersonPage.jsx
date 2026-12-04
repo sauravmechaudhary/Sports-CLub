@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
+import { useEffect, useState } from "react";
 
 import { peopleApi } from "@/api/endpoints";
 import { ActionButton } from "@/components/form/ActionButton";
@@ -16,6 +17,71 @@ import { fullName } from "@/lib/names";
 import { dateOnlyToDate } from "@/lib/time";
 
 import { ChangeRoleForm, EditPersonForm } from "./PersonForms";
+function InstructorAvatar({ person, t }) {
+  const [avatarUrl, setAvatarUrl] = useState(null);
+  const [avatarState, setAvatarState] = useState("loading");
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl = null;
+
+    setAvatarUrl(null);
+    setAvatarState("loading");
+
+    peopleApi.getInstructorAvatar(person.id)
+      .then((blob) => {
+        if (!active) return;
+
+        if (!blob || blob.size === 0) {
+          setAvatarState("missing");
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        setAvatarUrl(objectUrl);
+        setAvatarState("ready");
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        setAvatarState(
+          error.status === 404 ? "missing" : "error"
+        );
+      });
+
+    return () => {
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [person.id, person.avatarUpdatedAt]);
+
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium text-neutral-700">
+        {t("profilePhoto")}
+      </p>
+
+      {avatarState === "ready" ? (
+        <img
+          src={avatarUrl}
+          alt={t("profilePhoto")}
+          className="h-32 w-32 rounded-xl border border-neutral-200 object-cover"
+        />
+      ) : (
+        <div className="flex h-32 w-32 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-center text-sm text-neutral-500">
+          {avatarState === "loading"
+            ? t("avatarLoading")
+            : avatarState === "error"
+              ? t("avatarLoadError")
+              : t("noProfilePhoto")}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PersonPage() {
   const t = useTranslations("Admin.people");
@@ -94,7 +160,88 @@ export function PersonPage() {
             ]}
           />
         </Card>
+                    {person.role === "INSTRUCTOR" && (
+          <Card
+            title={t("publicProfileTitle")}
+            description={t("publicProfileIntro")}
+          >
+            <div className="flex flex-col gap-4">
+              <InstructorAvatar person={person} t={t} />
+              <div>
+                <p className="mb-1 text-sm font-medium text-neutral-700">
+                  {t("bioEn")}
+                </p>
+                <p className="whitespace-pre-wrap text-sm text-neutral-600">
+                  {person.bioEn || "—"}
+                </p>
+              </div>
 
+              <div>
+                <p className="mb-1 text-sm font-medium text-neutral-700">
+                  {t("bioFi")}
+                </p>
+                <p className="whitespace-pre-wrap text-sm text-neutral-600">
+                  {person.bioFi || "—"}
+                </p>
+              </div>
+
+              <DetailsList
+                items={[
+                  {
+                    label: t("publicationConsent"),
+                    value: person.publicProfileConsent
+                      ? t("consentGiven")
+                      : t("consentMissing"),
+                  },
+                  {
+                    label: t("publicVisibility"),
+                    value: person.isPublicInstructor
+                      ? t("publicApproved")
+                      : t("publicNotApproved"),
+                  },
+                ]}
+              />
+
+              {person.status === "ACTIVE" && (
+                <div className="flex flex-wrap gap-2">
+                  {person.isPublicInstructor ? (
+                    <ActionButton
+                      action={async () => {
+                        await peopleApi.setPublicProfileApproval(
+                          person.id,
+                          false
+                        );
+                        reload();
+                        return t("publicRevoked");
+                      }}
+                      variant="danger"
+                      confirmMessage={t("revokePublicConfirm")}
+                    >
+                      {t("revokePublic")}
+                    </ActionButton>
+                  ) : person.publicProfileConsent ? (
+                    <ActionButton
+                      action={async () => {
+                        await peopleApi.setPublicProfileApproval(
+                          person.id,
+                          true
+                        );
+                        reload();
+                        return t("publicApprovedSuccess");
+                      }}
+                    >
+                      {t("approvePublic")}
+                    </ActionButton>
+                  ) : (
+                    <p className="text-sm text-amber-700">
+                      {t("consentRequired")}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
         <Card title={t("groups")}>
           {person.teachingGroups.length === 0 &&
           person.enrollments.length === 0 ? (

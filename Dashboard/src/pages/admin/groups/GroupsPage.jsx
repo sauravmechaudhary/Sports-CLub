@@ -44,6 +44,9 @@ export function GroupsPage() {
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{group.name}</span>
                   {!group.isActive && <Badge tone="red">{t("inactive")}</Badge>}
+                  {group.isPublic === false && (
+                    <Badge>{t("private")}</Badge>
+                  )}
                 </span>
                 <span className="text-sm text-neutral-700">
                   {group.discipline?.name} · {group.level?.name} ·{" "}

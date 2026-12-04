@@ -203,7 +203,14 @@ export function SelectField({
 const CHECKBOX_CLASSES = "mt-0.5 size-5 shrink-0 accent-brand-700";
 
 /** One checkbox with its label. Sends "on" when checked. */
-export function CheckboxField({ name, label, hint, defaultChecked }) {
+export function CheckboxField({
+  name,
+  label,
+  hint,
+  defaultChecked,
+  checked,
+  onChange,
+}) {
   const id = useId();
   const error = useFieldError(name);
   return (
@@ -213,7 +220,9 @@ export function CheckboxField({ name, label, hint, defaultChecked }) {
           id={id}
           type="checkbox"
           name={name}
-          defaultChecked={defaultChecked}
+          {...(checked === undefined
+            ? { defaultChecked }
+            : { checked, onChange })}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, hint, error)}
           className={CHECKBOX_CLASSES}

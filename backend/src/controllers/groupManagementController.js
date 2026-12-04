@@ -61,6 +61,13 @@ function validateGroup(body) {
         fieldErrors.isActive = ["invalid"];
     }
 
+    if (
+        body.isPublic !== undefined &&
+        typeof body.isPublic !== "boolean"
+    ) {
+        fieldErrors.isPublic = ["invalid"];
+    }
+
     return {
         fieldErrors,
         values: {
@@ -69,7 +76,10 @@ function validateGroup(body) {
             location,
             discipline_id: body.disciplineId,
             level_id: body.levelId,
-            is_active: body.isActive
+            is_active: body.isActive,
+            ...(body.isPublic !== undefined
+                ? { is_public: body.isPublic }
+                : {})
         }
     };
 }
@@ -154,7 +164,7 @@ async function createGroup(req, res) {
         const { data, error } = await supabase
             .from("class_groups")
             .insert(values)
-            .select("id, name")
+            .select("id, name, is_public")
             .single();
 
         if (error) {
@@ -177,7 +187,8 @@ async function createGroup(req, res) {
             {
                 name: data.name,
                 disciplineId: values.discipline_id,
-                levelId: values.level_id
+                levelId: values.level_id,
+                isPublic: data.is_public
             }
         );
 
@@ -212,7 +223,7 @@ async function updateGroup(req, res) {
         const { data: existingGroup, error: groupError } =
             await supabase
                 .from("class_groups")
-                .select("id, name")
+                .select("id, name, is_public")
                 .eq("id", id)
                 .maybeSingle();
 
@@ -251,7 +262,7 @@ async function updateGroup(req, res) {
             .from("class_groups")
             .update(values)
             .eq("id", id)
-            .select("id, name")
+            .select("id, name, is_public")
             .maybeSingle();
 
         if (error) {
@@ -282,7 +293,9 @@ async function updateGroup(req, res) {
                 name: values.name,
                 disciplineId: values.discipline_id,
                 levelId: values.level_id,
-                isActive: values.is_active
+                isActive: values.is_active,
+                previousIsPublic: existingGroup.is_public,
+                isPublic: data.is_public
             }
         );
 

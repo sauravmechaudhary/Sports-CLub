@@ -82,6 +82,7 @@ export const sessionSchema = z
     endTime: timeField,
     instructorId: optionalIdField,
     note: optionalText(500),
+    isPublic: checkboxField.transform((hidden) => !hidden),
   })
   .refine((session) => session.endTime > session.startTime, {
     path: ["endTime"],

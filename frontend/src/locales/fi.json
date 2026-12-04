@@ -257,6 +257,13 @@
     "weak_password": "Salasana ei vielä täytä kaikkia ehtoja. Tarkista lista salasanan alla."
   },
   "public": {
+    "instructorCarousel": "Ohjaajakaruselli",
+    "previousInstructors": "Edelliset ohjaajat",
+    "nextInstructors": "Seuraavat ohjaajat",
+    "pauseInstructors": "Pysäytä",
+    "resumeInstructors": "Jatka",
+    "instructorPage": "Sivu {{page}} / {{total}}",
+    "instructorRange": "Näytetään {{first}}–{{last}} / {{total}} ohjaajaa",
     "nav": {
       "home": "Etusivu",
       "about": "Meistä",
@@ -308,6 +315,11 @@
       "title": "Seitsemän miekkailutaitoa. Yksi seura.",
       "lead": "Pitkämiekasta ja rapiirista sapeliin, gekikeniin ja painiin. Varaa treenit verkossa, näe ketkä ovat salilla ja etene aloittelijasta edistyneeksi ohjaajasi kanssa.",
       "nextBeginner": "Seuraava aloittelijoiden treeni",
+      "nextTraining": "Seuraava treeni",
+      "trainingLoading": "Ladataan seuraavaa treeniä...",
+      "noUpcomingTraining": "Tulevia treenejä ei ole tällä hetkellä.",
+      "trainingUnavailable": "Treenitiedot eivät ole juuri nyt saatavilla.",
+      "helsinkiTime": "Helsingin aikaa",
       "withInstructor": "ohjaajana {{name}}",
       "howKicker": "Näin se toimii",
       "howTitle": "Ensimmäisestä treenistä edistyneeksi",

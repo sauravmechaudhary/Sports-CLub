@@ -116,9 +116,17 @@ function SessionList({ result, filters }) {
                         : t("noInstructor")}
                     </span>
                   </span>
-                  <Badge tone={SESSION_STATUS_TONE[session.status]}>
-                    {tStatus(session.status)}
-                  </Badge>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge tone={SESSION_STATUS_TONE[session.status]}>
+                      {tStatus(session.status)}
+                    </Badge>
+                    {session.isPublic === false && (
+                      <Badge>{t("private")}</Badge>
+                    )}
+                    {session.classGroup?.isPublic === false && (
+                      <Badge>{t("privateGroup")}</Badge>
+                    )}
+                  </span>
                 </Link>
               </li>
             );

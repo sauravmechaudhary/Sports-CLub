@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslations } from "use-intl";
 
@@ -28,6 +29,18 @@ export function ClassGroupForm({ group, disciplines, levels, onSaved }) {
   const t = useTranslations("Admin.groups");
   const tCommon = useTranslations("Common");
   const navigate = useNavigate();
+
+  const [isActive, setIsActive] = useState(
+    group?.isActive ?? true
+  );
+  const [isPublic, setIsPublic] = useState(
+    group?.isPublic ?? true
+  );
+
+  useEffect(() => {
+    setIsActive(group?.isActive ?? true);
+    setIsPublic(group?.isPublic ?? true);
+  }, [group?.id, group?.isActive, group?.isPublic]);
 
   async function handleSubmit(values) {
     if (!group) {
@@ -80,7 +93,15 @@ export function ClassGroupForm({ group, disciplines, levels, onSaved }) {
       <CheckboxField
         name="isActive"
         label={t("isActive")}
-        defaultChecked={group?.isActive ?? true}
+        checked={isActive}
+        onChange={(event) => setIsActive(event.target.checked)}
+      />
+      <CheckboxField
+        name="isPublic"
+        label={t("isPublic")}
+        hint={t("isPublicHint")}
+        checked={isPublic}
+        onChange={(event) => setIsPublic(event.target.checked)}
       />
       <div>
         <SubmitButton>{group ? tCommon("save") : t("create")}</SubmitButton>

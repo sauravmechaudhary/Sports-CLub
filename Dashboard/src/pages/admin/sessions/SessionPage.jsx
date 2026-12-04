@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { peopleApi, sessionsApi } from "@/api/endpoints";
 import { ActionButton } from "@/components/form/ActionButton";
 import {
+  CheckboxField,
   SelectField,
   TextAreaField,
   TextField,
@@ -47,6 +49,12 @@ export function SessionPage() {
             <Badge tone={SESSION_STATUS_TONE[session.status]}>
               {tStatus(session.status)}
             </Badge>
+            {session.isPublic === false && (
+              <Badge>{t("private")}</Badge>
+            )}
+            {session.classGroup.isPublic === false && (
+              <Badge>{t("privateGroup")}</Badge>
+            )}
           </span>
         }
         back={{ href: "/admin/sessions", label: t("back") }}
@@ -102,6 +110,14 @@ function SessionForm({ session, instructors, onSaved }) {
   const start = utcToClubTime(session.startsAt);
   const regular = session.regularInstructor;
 
+  const [hideFromPublic, setHideFromPublic] = useState(
+    session.isPublic === false
+  );
+
+  useEffect(() => {
+    setHideFromPublic(session.isPublic === false);
+  }, [session.id, session.isPublic]);
+
   async function handleSave(values) {
     await sessionsApi.update(session.id, values);
     onSaved();
@@ -152,6 +168,18 @@ function SessionForm({ session, instructors, onSaved }) {
         hint={t("noteHint")}
         defaultValue={session.note ?? ""}
       />
+      <CheckboxField
+        name="isPublic"
+        label={t("hideFromPublic")}
+        hint={t("hideFromPublicHint")}
+        checked={hideFromPublic}
+        onChange={(event) => setHideFromPublic(event.target.checked)}
+      />
+      {session.classGroup.isPublic === false && (
+        <p className="text-sm text-neutral-600">
+          {t("privateGroupHint")}
+        </p>
+      )}
       <div>
         <SubmitButton>{tCommon("save")}</SubmitButton>
       </div>
