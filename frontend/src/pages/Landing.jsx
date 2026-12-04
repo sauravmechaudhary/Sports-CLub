@@ -9,6 +9,7 @@ import { locale, capitalize } from '../lib/dates.js';
 import { useAuthLink } from '../lib/authLinks.js';
 import LevelBadge from '../components/LevelBadge.jsx';
 import TeachSection from '../components/public/TeachSection.jsx';
+import HeroSlideshow from '../components/public/HeroSlideshow.jsx';
 import MembershipPlans from '../components/public/MembershipPlans.jsx';
 
 export default function Landing() {
@@ -38,7 +39,7 @@ export default function Landing() {
         </div>
 
         <div className="rounded-3xl bg-white p-3 shadow-[0_24px_60px_rgba(20,26,43,0.12)]">
-          <div className="aspect-[5/4] rounded-2xl bg-navy bg-cover" style={{ backgroundImage: "url('/login-bg.avif')", backgroundPosition: '30% center' }} />
+                    <HeroSlideshow />
           <NextTraining />
         </div>
       </section>
