@@ -2,3 +2,7 @@ node_modules/
 dist/
 .env
 .DS_Store
+
+# Private environment configuration
+.env.*
+!.env.example

@@ -44,9 +44,9 @@ export const TEACH_LABELS = {
 };
 
 // Pictures in the pop-up slider: 1st = the drawing from the card, then the photos.
-//  - Photos the admin added in the Dashboard (adminPhotos, from lib/disciplinePhotos.js) come first.
-//    When an art has admin photos, they replace the default pictures below.
-//  - Otherwise the default pictures in frontend/public/gallery/ with these names.
+//  - Future administrator-managed photographs can be supplied through adminPhotos.
+//    When supplied, these photographs replace the bundled gallery photographs.
+//  - Currently all galleries use the bundled pictures in frontend/public/gallery/.
 // A photo that is missing shows a placeholder instead, so nothing breaks.
 export function sliderPictures(key, adminPhotos = []) {
   const drawing = { src: `/disciplines/${key}.png`, drawing: true };

@@ -240,7 +240,6 @@
     "instructor_cant_teach": "Ohjaaja ei ohjaa tätä tasoa.",
     "email_exists": "Tällä sähköpostilla on jo tili. Kirjaudu sisään.",
     "cant_remove_self": "Et voi poistaa omaa tiliäsi.",
-    "social_dev": "Google-, Facebook- ja Apple-kirjautuminen vaatii Firebasen. Aseta VITE_AUTH_MODE=firebase (katso README).",
     "auth_invalid_credential": "Sähköposti tai salasana on väärin. Tarkista ja yritä uudelleen.",
     "auth_wrong_password": "Sähköposti tai salasana on väärin. Tarkista ja yritä uudelleen.",
     "auth_user_not_found": "Tällä sähköpostilla ei ole tiliä. Luo tili ensin.",
@@ -253,15 +252,12 @@
     "email_first": "Kirjoita ensin sähköpostisi yllä olevaan kenttään ja napsauta sitten \"Unohtuiko salasana?\".",
     "auth_invalid_email": "Sähköpostiosoite ei näytä oikealta. Tarkista se.",
     "auth_missing_email": "Kirjoita ensin sähköpostiosoitteesi.",
-    "reset_dev": "Salasanan palautus toimii, kun Firebase-kirjautuminen on käytössä (katso README).",
     "weak_password": "Salasana ei vielä täytä kaikkia ehtoja. Tarkista lista salasanan alla."
   },
   "public": {
     "instructorCarousel": "Ohjaajakaruselli",
     "previousInstructors": "Edelliset ohjaajat",
     "nextInstructors": "Seuraavat ohjaajat",
-    "pauseInstructors": "Pysäytä",
-    "resumeInstructors": "Jatka",
     "instructorPage": "Sivu {{page}} / {{total}}",
     "instructorRange": "Näytetään {{first}}–{{last}} / {{total}} ohjaajaa",
     "nav": {

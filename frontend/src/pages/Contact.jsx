@@ -1,9 +1,8 @@
 // Public "Contact us" page. Anyone can send a message; it shows up in Admin > Messages.
-// If the person is logged in, name and email are filled in for them.
+// Public visitors enter their contact details.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../lib/api.js';
+import { publicApi as api } from '../lib/publicApi.js';
 import { errorText } from '../lib/errors.js';
 import Alert from '../components/Alert.jsx';
 import ClubMap from '../components/public/ClubMap.jsx';
@@ -12,8 +11,7 @@ import { CLUB } from '../data/clubInfo.js';
 
 export default function Contact() {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const empty = { name: user?.name || '', email: user?.email || '', topic: 'general', text: '' };
+  const empty = { name: '', email: '', topic: 'general', text: '' };
   const [form, setForm] = useState(empty);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');

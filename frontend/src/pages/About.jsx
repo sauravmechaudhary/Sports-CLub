@@ -1,14 +1,12 @@
 // Public "About us" page. No login needed.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext.jsx';
 import { Section, SectionHead, LevelCards, InstructorList, FaqGrid, JoinBanner } from '../components/public/Sections.jsx';
 import { CLUB, DISCIPLINES } from '../data/clubInfo.js';
 import DisciplinePopup from '../components/public/DisciplinePopup.jsx';
 
 export default function About() {
   const { t } = useTranslation();
-  const { user } = useAuth();
   // Which art's pop-up is open (its number in DISCIPLINES), or null. Same pop-up as on the Home page.
   const [openArt, setOpenArt] = useState(null);
 
@@ -85,7 +83,7 @@ export default function About() {
         <FaqGrid />
       </Section>
 
-      {!user && <JoinBanner title={t('public.about.bannerTitle')} text={t('public.about.bannerText')} showLogin={false} />}
+      <JoinBanner title={t('public.about.bannerTitle')} text={t('public.about.bannerText')} showLogin={false} />
 
       {/* Pop-up with pictures and the description of one art (src/components/public/DisciplinePopup.jsx) */}
       {openArt !== null && <DisciplinePopup index={openArt} onChange={setOpenArt} onClose={() => setOpenArt(null)} />}

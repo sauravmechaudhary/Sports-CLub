@@ -1,14 +1,21 @@
 // All pages and who can see them.
 //   Public (anyone):  /  (Home)   /about   /contact   /login
-//   Logged in:        /dashboard  (placeholder, to be replaced by the real dashboard)
+//   Dashboard:        /dashboard redirects to the real Dashboard app
 import { Routes, Route, Navigate } from 'react-router-dom';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { useEffect } from 'react';
+import { DASHBOARD_URL } from './lib/authLinks.js';
 import PublicLayout from './components/public/PublicLayout.jsx';
 import Landing from './pages/Landing.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
+function DashboardRedirect() {
+  useEffect(() => {
+    window.location.replace(DASHBOARD_URL);
+  }, []);
+
+  return null;
+}
 
 export default function App() {
   return (
@@ -21,8 +28,8 @@ export default function App() {
       </Route>
       <Route path="/login" element={<Login />} />
 
-      {/* After login. For admin-only pages use: <ProtectedRoute roles={['admin']}> */}
-      <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      {/* Compatibility redirect to the real Dashboard */}
+      <Route path="/dashboard" element={<DashboardRedirect />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

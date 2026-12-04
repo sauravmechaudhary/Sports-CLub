@@ -35,7 +35,7 @@ export default function DisciplinePopup({ index, onChange, onClose }) {
   const info = DISCIPLINE_INFO[lang][key];
   const L = POPUP_LABELS[lang];
   const TL = TEACH_LABELS[lang];
-  // Photos the admin added in the Dashboard; until they arrive (or if there are none) the default pictures show
+  // Use bundled gallery pictures until administrator-managed photographs are implemented.
   const adminPhotos = useDisciplinePhotos(key);
   const pics = sliderPictures(key, adminPhotos || []);
   const total = DISCIPLINES.length;
@@ -50,7 +50,7 @@ export default function DisciplinePopup({ index, onChange, onClose }) {
   const go = (i) => onChange((i + total) % total); // previous / next discipline
   const show = (i) => setSlide((i + pics.length) % pics.length); // previous / next picture
 
-  // New discipline, or the admin photos arrived -> start again from the first picture
+  // Restart from the first picture when the discipline or picture count changes.
   useEffect(() => { setSlide(0); }, [index, pics.length]);
 
   // Automatic sliding: after SLIDE_TIME go to the next picture.

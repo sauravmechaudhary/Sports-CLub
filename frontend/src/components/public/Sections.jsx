@@ -7,7 +7,7 @@ import LevelBadge from '../LevelBadge.jsx';
 import { LEVELS } from '../../lib/levels.js';
 import { DISCIPLINES, initials } from '../../data/clubInfo.js';
 import { useAuthLink } from '../../lib/authLinks.js';
-import { api } from '../../lib/api.js';
+import { publicApi as api } from '../../lib/publicApi.js';
 
 // Small gold label + big serif title + optional text
 export function SectionHead({ kicker, title, text }) {
@@ -140,7 +140,7 @@ export function InstructorList({ wide = false }) {
     );
 
     function changed(event) {
-      if (event.matches) setPaused(true);
+      setPaused(event.matches);
     }
 
     preference.addEventListener('change', changed);
@@ -148,7 +148,7 @@ export function InstructorList({ wide = false }) {
   }, []);
 
   useEffect(() => {
-    if (paused || hovered || focused || pageCount <= 1) return;
+    if (paused || hovered || focused || touchStart !== null || pageCount <= 1) return;
 
     const timer = window.setInterval(() => {
       if (!document.hidden) {
@@ -159,7 +159,7 @@ export function InstructorList({ wide = false }) {
     }, 5000);
 
     return () => window.clearInterval(timer);
-  }, [paused, hovered, focused, pageCount, currentPage]);
+  }, [paused, hovered, focused, touchStart, pageCount, currentPage]);
 
   useEffect(() => {
     let active = true;
@@ -240,7 +240,6 @@ export function InstructorList({ wide = false }) {
       }}
       onTouchStart={(event) => {
         setTouchStart(event.touches[0].clientX);
-        setPaused(true);
       }}
       onTouchCancel={() => setTouchStart(null)}
       onTouchEnd={(event) => {
@@ -257,7 +256,7 @@ export function InstructorList({ wide = false }) {
       }}
     >
     <div
-      aria-live={paused ? 'polite' : 'off'}
+      aria-live={paused || hovered || focused || touchStart !== null ? 'polite' : 'off'}
       className={
         wide
           ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
@@ -346,7 +345,6 @@ export function InstructorList({ wide = false }) {
           type="button"
           aria-label={t('public.previousInstructors')}
           onClick={() => {
-            setPaused(true);
             movePage(-1);
           }}
           className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-xl text-brand hover:bg-[#e8ecf4]"
@@ -365,7 +363,6 @@ export function InstructorList({ wide = false }) {
               })}
               aria-current={currentPage === index ? 'true' : undefined}
               onClick={() => {
-                setPaused(true);
                 setPage(index);
               }}
               className="grid h-8 w-8 place-items-center rounded-full"
@@ -385,22 +382,11 @@ export function InstructorList({ wide = false }) {
           type="button"
           aria-label={t('public.nextInstructors')}
           onClick={() => {
-            setPaused(true);
             movePage(1);
           }}
           className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-xl text-brand hover:bg-[#e8ecf4]"
         >
           <span aria-hidden="true">›</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setPaused(previous => !previous)}
-          className="rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold text-brand hover:bg-[#e8ecf4]"
-        >
-          {paused
-            ? t('public.resumeInstructors')
-            : t('public.pauseInstructors')}
         </button>
 
         <p className="w-full text-center text-xs text-gray-500">

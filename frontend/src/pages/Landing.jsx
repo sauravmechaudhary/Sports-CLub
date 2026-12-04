@@ -1,7 +1,6 @@
 // Public Home page: the first thing visitors see. No login needed.
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext.jsx';
 import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';
 import { WEEKLY_SCHEDULE } from '../data/clubInfo.js';
 import NextTraining from '../components/public/NextTraining.jsx';
@@ -14,7 +13,6 @@ import MembershipPlans from '../components/public/MembershipPlans.jsx';
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
   const authLink = useAuthLink();
   const dayName = (day) => capitalize(new Date(2026, 10, 1 + day).toLocaleDateString(locale(i18n.language), { weekday: 'long' })); // Nov 1 2026 is a Sunday
 
@@ -27,14 +25,8 @@ export default function Landing() {
           <h1 className="font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-[3.6rem]">{t('public.home.title')}</h1>
           <p className="max-w-xl text-lg leading-relaxed text-gray-500">{t('public.home.lead')}</p>
           <div className="flex flex-wrap gap-3">
-            {user ? (
-              <Link to="/dashboard" className="btn-round">{t('public.myPage')}</Link>
-            ) : (
-              <>
-                <Link to={authLink('signup')} className="btn-round">{t('public.join')}</Link>
+            <Link to={authLink('signup')} className="btn-round">{t('public.join')}</Link>
                 <Link to={authLink('login')} className="btn-round-ghost">{t('auth.login')}</Link>
-              </>
-            )}
           </div>
         </div>
 
@@ -98,7 +90,7 @@ export default function Landing() {
         </div>
       </Section>
 
-      {!user && <JoinBanner title={t('public.home.bannerTitle')} text={t('public.home.bannerText')} />}
+      <JoinBanner title={t('public.home.bannerTitle')} text={t('public.home.bannerText')} />
 
       {/* ---------- Membership plans (clickable, no payment) ---------- */}
       <MembershipPlans />

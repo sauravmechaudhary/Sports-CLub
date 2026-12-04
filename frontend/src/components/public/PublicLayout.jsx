@@ -2,11 +2,10 @@
 //
 // Top bar:   [☰ Menu] [Logo] ............... [EN/FI] [Log in] [Join the club]
 // Side menu: slides in from the left when ☰ is clicked. Closes with ✕, Esc, a click outside, or choosing a page.
-// Logged-in people see "My page" instead of "Log in" / "Join the club".
+// Authentication is handled by the separate Dashboard app.
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context/AuthContext.jsx';
 import LanguageSwitch from '../LanguageSwitch.jsx';
 import { Logo } from '../Logo.jsx';
 import { CLUB } from '../../data/clubInfo.js';
@@ -31,7 +30,6 @@ function Icon({ name, className = 'h-5 w-5' }) {
 
 export default function PublicLayout() {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const authLink = useAuthLink();
@@ -85,14 +83,8 @@ export default function PublicLayout() {
 
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden sm:block"><LanguageSwitch /></span>
-            {user ? (
-              <Link to="/dashboard" className="btn-round px-4 py-2 text-sm sm:px-5 sm:text-base">{t('public.myPage')}</Link>
-            ) : (
-              <>
-                <Link to={authLink('login')} className="hidden font-semibold sm:inline">{t('auth.login')}</Link>
+            <Link to={authLink('login')} className="hidden font-semibold sm:inline">{t('auth.login')}</Link>
                 <Link to={authLink('signup')} className="btn-round px-4 py-2 text-sm sm:px-5 sm:text-base">{t('public.join')}</Link>
-              </>
-            )}
           </div>
         </div>
       </header>
@@ -137,14 +129,8 @@ export default function PublicLayout() {
         </nav>
 
         <div className="mt-auto flex flex-col gap-2.5">
-          {user ? (
-            <Link to="/dashboard" tabIndex={menuOpen ? 0 : -1} className="btn-round w-full">{t('public.myPage')}</Link>
-          ) : (
-            <>
-             <Link to={authLink('signup')} tabIndex={menuOpen ? 0 : -1} className="btn-round w-full">{t('public.join')}</Link>
+          <Link to={authLink('signup')} tabIndex={menuOpen ? 0 : -1} className="btn-round w-full">{t('public.join')}</Link>
               <Link to={authLink('login')} tabIndex={menuOpen ? 0 : -1} className="btn-round-ghost w-full">{t('auth.login')}</Link>
-            </>
-          )}
           <div className="self-start"><LanguageSwitch /></div>
         </div>
       </aside>

@@ -1,92 +1,151 @@
-# Sports club – frontend
+# Sports Club - Public Website
 
-Website for a longsword club. Members sign up for trainings, instructors mark attendance and verify level-ups, the admin manages members, instructors, sessions and statistics. English and Finnish.
+The public website presents the club, martial arts,
+training information, instructors and contact details.
+It supports English and Finnish.
 
-**Stack:** React + Vite + Tailwind + react-i18next · Firebase Authentication · Recharts
+## Architecture
 
-Levels: **Beginner → Intermediate → Advanced** (3 levels, set in `src/lib/levels.js`). A member asks an instructor to verify them, then the admin approves and the level goes up.
+| Application | Directory | Local address |
+|---|---|---|
+| Public website | frontend/ | http://localhost:5173 |
+| Dashboard | Dashboard/ | http://localhost:5174 |
+| Express backend | backend/ | http://localhost:5000 |
 
----
+The backend integrates with Supabase for authentication,
+database access and storage.
 
-## Run it
+Member, instructor and administrator functionality
+belongs to the separate Dashboard application.
 
-You need **Node.js 18 or newer** (`node -v` to check).
+## Technology
 
-```bash
-cd sports-club-frontend
-copy .env.example .env      # Mac / Git Bash: cp .env.example .env
-npm install
-npm run dev
-```
+- React 18
+- Vite 6
+- React Router 7
+- Tailwind CSS 3
+- PostCSS
+- i18next and react-i18next
 
-Open **http://localhost:5173** in Chrome. Keep the terminal open while you work. Saved changes show in the browser right away.
+Exact versions are recorded in package.json and
+package-lock.json.
 
-No backend is needed yet: the site uses a **fake backend** (`src/mock/mockApi.js`) that saves data in your browser. Each teammate has their own copy of the data. "Reset demo data" on the login page starts over.
+## Local development
 
-### Demo people (click them on the login page)
+Use Node.js 24 LTS for consistency with the tested
+development environment.
 
-| Who | Role |
+Configure and start the backend and Dashboard using
+their respective environment settings and package scripts.
+
+From the frontend directory, run:
+
+    npm ci
+    cp -n .env.example .env
+    npm run dev -- --host localhost --port 5173 --strictPort
+
+Open http://localhost:5173 in a browser.
+
+Keep all three applications running when testing
+the complete integration.
+
+## Environment configuration
+
+VITE_DASHBOARD_URL defaults to http://localhost:5174.
+
+Restart Vite after changing environment configuration.
+
+Never place server secrets, database credentials or
+passwords in VITE_ variables.
+
+## Authentication
+
+The Log in and Join the club buttons open the
+Dashboard authentication interface in a popup.
+
+Successful authentication takes the user to the Dashboard.
+
+The public website does not maintain its own
+authenticated user session.
+
+The /dashboard route redirects to the real Dashboard.
+
+Google authentication integration remains future work.
+
+## Public website routes
+
+| Route | Purpose |
 |---|---|
-| Aino Virtanen | Admin |
-| Mikko Laine | Instructor, teaches up to Advanced |
-| Elina Mäkelä | Instructor, teaches up to Intermediate |
-| Leo Hämäläinen | Member, Intermediate |
-| Emma Koskinen | Member, Beginner, has a level-up request waiting for Mikko |
-| Sofia Rantanen | Member, Intermediate, request waiting for the admin |
+| / | Home page |
+| /about | About the club |
+| /contact | Contact form and information |
+| /login | Authentication entry |
+| /dashboard | Dashboard redirect |
 
-**Try the level-up flow:** Emma → Account → see her request. Log out → Mikko → Account → Verify. Log out → Aino → Admin → Level-ups → Approve. Emma is now Intermediate.
+Unknown routes redirect to the home page.
 
----
+## Public API
 
-## Settings (`.env`)
+Public requests use relative /api URLs.
 
-| Setting | Values |
-|---|---|
-| `VITE_USE_MOCK` | `true` = fake backend in the browser. `false` = real backend on port 3001 |
-| `VITE_AUTH_MODE` | `dev` = click a demo person. `firebase` = real login with Google, Facebook, Apple, email |
+During development, Vite forwards these requests
+to the Express backend on port 5000.
 
-Restart `npm run dev` after changing `.env`.
+See [API.md](API.md) for the public API reference.
 
-### When the backend is ready
-Set `VITE_USE_MOCK=false`. The backend must follow **API.md**. That is the only change on the frontend side.
+## Discipline galleries
 
-### Turn on Firebase login
-1. https://console.firebase.google.com → **Add project**.
-2. **Authentication → Sign-in method** → enable **Email/Password** and **Google** (Facebook needs an app from developers.facebook.com, Apple needs a paid Apple developer account).
-3. **Project settings → Your apps → Web (</>)** → copy the values into `.env` and set `VITE_AUTH_MODE=firebase`.
+The seven martial arts galleries use bundled drawings
+and photographs in public/disciplines and public/gallery.
 
-With the fake backend, a new Firebase login becomes a Beginner member. Log in with a demo email (for example `admin@sportsclub.fi`, made in Firebase with email + password) to get that person's role.
+Administrator-managed photographs remain future work.
 
----
+The weekly training schedule is maintained separately.
+Dynamic weekly schedule integration remains assigned
+to another developer.
 
-## Where things are
+## Translations
 
-| File | What it is |
-|---|---|
-| `src/App.jsx` | All pages and who may open them |
-| `src/pages/Landing.jsx` | **Public Home page** (first page visitors see) |
-| `src/pages/About.jsx` | **Public About us page** |
-| `src/pages/Contact.jsx` | **Public Contact us page** + message form |
-| `src/components/public/` | Menu, footer and shared blocks of the public pages |
-| `src/data/clubInfo.js` | Club address, weekly timetable and instructors shown on the public pages |
-| `src/pages/Login.jsx` | Login + sign-up (Google, Facebook, Apple, email) |
-| `src/pages/Home.jsx` | "My page" after login (`/dashboard`) – different for member / instructor / admin |
-| `src/pages/Calendar.jsx` | Month calendar + the selected day's trainings with instructor and who signed up |
-| `src/pages/Account.jsx` | Profile, level-up request (member), verify requests (instructor) |
-| `src/pages/Admin.jsx` | Admin tabs. Each tab is a file in `src/components/admin/` |
-| `src/components/SessionCard.jsx` | One training: sign up / cancel / attendance ticks / remove |
-| `src/components/Navbar.jsx` | Top menu |
-| `src/components/LevelBadge.jsx` | Level bars ▮▮▯▯ and the big level meter |
-| `src/components/admin/*Tab.jsx` | Members, Instructors, Level-ups, Sessions, Statistics, Messages |
-| `src/context/AuthContext.jsx` | Who is logged in: `const { user, logout } = useAuth()` |
-| `src/lib/api.js` | Every call to the backend: `await api('/sessions')` |
-| `src/mock/mockApi.js` | Fake backend + demo data. Delete when the real backend is used |
-| `src/locales/en.json`, `fi.json` | **All text on the site.** Add a key to both, use it with `t('key')` |
-| `tailwind.config.js` | Club colors and fonts |
-| `src/index.css` | Shared classes: `btn`, `card`, `input`, `h1`, `h2`… |
+English translations: src/locales/en.json
 
-### Split between the two frontend developers
-- **Frontend 1:** Login, Home, Contact, Navbar, translations
-- **Frontend 2:** Calendar, Account, SessionCard, Admin tabs
-- **Dashboard person:** `src/components/admin/StatsTab.jsx`
-- **Backend:** read **API.md**
+Finnish translations: src/locales/fi.json
+
+Keep translation keys synchronized.
+
+## Production build
+
+    npm ci
+    npm run build
+
+The generated website is written to dist/.
+
+For local build inspection:
+
+    npm run preview
+
+Vite preview is not a production hosting solution.
+
+## Deployment requirements
+
+- Serve the generated dist directory.
+- Configure SPA route fallback.
+- Forward /api requests to the Express backend.
+- Configure VITE_DASHBOARD_URL before building.
+- Configure the Dashboard public site URL.
+- Use HTTPS and appropriate origin and iframe policies.
+- Keep backend secrets on the server.
+
+The development proxy does not automatically configure
+production hosting.
+
+## Dependency verification
+
+    npm audit --omit=dev
+    npm audit
+    npm run build
+
+Dependency audits do not replace application security
+testing or production configuration review.
+
+See [database documentation](../backend/DATABASE.md)
+for database requirements and remaining integration work.
