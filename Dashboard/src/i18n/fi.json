@@ -137,9 +137,6 @@
       "passwordChanged": "Salasanasi vaihdettiin. Kirjaudu sisään uudelleen.",
       "sessionExpired": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
       "emailPlaceholder": "nimi@esimerkki.fi",
-      "orContinue": "tai jatka",
-      "google": "Jatka Googlella",
-      "googleUnavailable": "Google-kirjautuminen ei ole vielä käytössä. Kirjaudu sähköpostilla ja salasanalla.",
       "dev": {
         "title": "Kehityskirjautuminen",
         "hint": "Demotila: tiedot tallentuvat tähän selaimeen. Napsauta henkilöä kirjautuaksesi hänenä.",

@@ -137,9 +137,6 @@
       "passwordChanged": "Your password was changed. Please log in again.",
       "sessionExpired": "Your session has ended. Please log in again.",
       "emailPlaceholder": "name@example.com",
-      "orContinue": "or continue with",
-      "google": "Continue with Google",
-      "googleUnavailable": "Google sign-in isn't available yet. Please log in with your email and password.",
       "dev": {
         "title": "Development login",
         "hint": "Demo mode: data is saved in this browser. Click a person to log in as them.",
