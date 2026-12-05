@@ -787,6 +787,8 @@
       "general": "General",
       "membership": "Membership",
       "training": "Training"
-    }
+    },
+    "replyEmail": "Reply via Email",
+    "replyBody": "Hello,\n\nThank you for contacting Sports Club.\n\nRegarding your enquiry:\n\nYour original message:\n{message}\n\nWe appreciate your interest in Sports Club. Please let us know if you have any further questions.\n\nBest regards,\nSports Club Administration\nSports Club | Helsinki"
   }
 }

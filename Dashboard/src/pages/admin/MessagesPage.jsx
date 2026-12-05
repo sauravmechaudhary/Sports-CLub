@@ -78,6 +78,29 @@ export function MessagesPage() {
     setSelectedId(message.id);
   }
 
+  function openEmailReply() {
+    if (!selected) return;
+
+    const subject = `Re: ${t(`topics.${selected.topic}`)}`;
+    const body = t("replyBody", {
+      name: selected.name,
+      message: selected.message,
+    });
+
+    const params = new URLSearchParams({
+      view: "cm",
+      fs: "1",
+      to: selected.email,
+      su: subject,
+      body,
+    });
+
+    const gmailUrl =
+      `https://mail.google.com/mail/?${params.toString()}`;
+
+    window.open(gmailUrl, "_blank", "noopener,noreferrer");
+  }
+
   return (
     <>
       <PageHeader title={t("title")} description={t("intro")} />
@@ -292,6 +315,13 @@ export function MessagesPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-4">
+                  <Button
+                    variant="secondary"
+                    onClick={openEmailReply}
+                  >
+                    <Mail className="size-4" />
+                    {t("replyEmail")}
+                  </Button>
                   {!selected.read_at && (
                     <Button
                       variant="secondary"

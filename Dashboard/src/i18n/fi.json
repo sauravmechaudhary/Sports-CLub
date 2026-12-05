@@ -787,6 +787,8 @@
       "general": "Yleinen",
       "membership": "Jäsenyys",
       "training": "Harjoittelu"
-    }
+    },
+    "replyEmail": "Vastaa sähköpostilla",
+    "replyBody": "Hei,\n\nKiitos yhteydenotostasi urheiluseuraan.\n\nViestisi aiheesta:\n\nAlkuperäinen viestisi:\n{message}\n\nArvostamme kiinnostustasi urheiluseuraamme. Kerrothan, jos sinulla on lisäkysymyksiä.\n\nYstävällisin terveisin,\nUrheiluseuran hallinto\nSports Club | Helsinki"
   }
 }
