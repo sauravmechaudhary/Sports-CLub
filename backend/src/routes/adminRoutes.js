@@ -51,6 +51,16 @@ const {
 } = require("../controllers/sessionGenerationController");
 
 
+
+const {
+    listMessages,
+    unreadCount,
+    getMessage,
+    markRead,
+    resolveMessage,
+    reopenMessage
+} = require("../controllers/adminMessagesController");
+
 const router = express.Router();
 
 // Currently authenticated administrator
@@ -215,6 +225,16 @@ router.post(
     requireAdmin,
     bulkRemoveSessions
 );
+
+
+// Contact messages (administrators only).
+// Keep unread-count before :id to avoid route conflicts.
+router.get("/messages/unread-count", requireAdmin, unreadCount);
+router.get("/messages", requireAdmin, listMessages);
+router.get("/messages/:id", requireAdmin, getMessage);
+router.patch("/messages/:id/read", requireAdmin, markRead);
+router.patch("/messages/:id/resolve", requireAdmin, resolveMessage);
+router.patch("/messages/:id/reopen", requireAdmin, reopenMessage);
 
 // Audit log (administrators only)
 router.get(

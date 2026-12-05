@@ -277,3 +277,15 @@ export const auditApi = {
   /** → { items, page, pageCount } */
   list: (page) => request("GET", "/admin/audit-log", { query: { page } }),
 };
+
+export const messagesApi = {
+  /** → { messages, pagination } */
+  list: (query) => request("GET", "/admin/messages", { query }),
+  /** → { unreadCount } */
+  unreadCount: () => request("GET", "/admin/messages/unread-count"),
+  /** → { message } */
+  get: (id) => request("GET", `/admin/messages/${id}`),
+  markRead: (id) => request("PATCH", `/admin/messages/${id}/read`),
+  resolve: (id) => request("PATCH", `/admin/messages/${id}/resolve`),
+  reopen: (id) => request("PATCH", `/admin/messages/${id}/reopen`),
+};

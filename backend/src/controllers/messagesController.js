@@ -1,5 +1,4 @@
 const supabase = require("../config/supabase");
-const { sendContactEmail } = require("../utils/mailer");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOPICS = ["general", "membership", "training"];
@@ -69,11 +68,8 @@ async function createMessage(req, res) {
 
         if (error) throw error;
 
-        // Tell the administrator by email. The message is already saved, so a failed
-        // email is only logged and the visitor still sees "message sent".
-        sendContactEmail({ name, email, topic, text }).catch(mailError => {
-            console.error("Contact email failed:", mailError.message);
-        });
+        // The message is stored in Supabase for the administrator inbox.
+        // No SMTP or external email service is required.
 
         return res.status(201).json({ id: data.id });
     } catch (error) {
