@@ -102,6 +102,7 @@ export function InstructorList({ wide = false }) {
   const [failed, setFailed] = useState(false);
 
   const getPageSize = () =>
+    !wide ? 2 :
     window.innerWidth >= 1024 ? 4 :
     window.innerWidth >= 640 ? 2 : 1;
 
@@ -114,7 +115,9 @@ export function InstructorList({ wide = false }) {
   const [focused, setFocused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
 
-  const pageCount = Math.ceil(instructors.length / pageSize);
+  // The list moves 1 instructor at a time.
+  // "page" = number of the first instructor that is visible.
+  const pageCount = Math.max(1, instructors.length - pageSize + 1);
   const currentPage = Math.min(page, Math.max(0, pageCount - 1));
 
   function movePage(direction) {
@@ -221,10 +224,11 @@ export function InstructorList({ wide = false }) {
 
   const isFinnish = i18n.language.startsWith('fi');
 
-  const visibleInstructors = instructors.slice(
-    currentPage * pageSize,
-    (currentPage + 1) * pageSize
-  );
+  // Home list shows only the visible ones. About us shows all of them
+  // on one long strip that slides left/right (see below).
+  const visibleInstructors = wide
+    ? instructors
+    : instructors.slice(currentPage, currentPage + pageSize);
 
   return (
     <div
@@ -255,15 +259,18 @@ export function InstructorList({ wide = false }) {
         setTouchStart(null);
       }}
     >
+    {/* Window: hides the cards that are outside it on the left and right.
+        overflowX "clip" (not "hidden") lets the bigger hover card still show below. */}
+    <div className={wide ? '-mx-3 px-3' : ''} style={wide ? { overflowX: 'clip', overflowY: 'visible' } : undefined}>
     <div
       aria-live={paused || hovered || focused || touchStart !== null ? 'polite' : 'off'}
-      className={
-        wide
-          ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
-          : 'flex flex-col gap-3'
-      }
+      className={wide ? 'flex gap-4 transition-transform duration-500 ease-out motion-reduce:transition-none' : 'flex flex-col gap-3'}
+      // Slide the strip: move it left by one card width (+ the 1rem gap) per step
+      style={wide ? { transform: `translateX(calc(-${currentPage} * (100% + 1rem) / ${pageSize}))` } : undefined}
     >
-      {visibleInstructors.map((instructor) => {
+      {visibleInstructors.map((instructor, index) => {
+        // Is this card inside the window right now?
+        const inView = index >= currentPage && index < currentPage + pageSize;
         const name = `${instructor.firstName} ${instructor.lastName}`;
 
         const biography = isFinnish
@@ -273,11 +280,19 @@ export function InstructorList({ wide = false }) {
         // Home page: simple stacked list (unchanged)
         if (!wide) {
           return (
-            <div key={instructor.id} className="flex items-start gap-3.5 rounded-2xl border border-line bg-white p-5">
+            <div key={instructor.id} className="flex items-start gap-3.5 rounded-2xl border border-line bg-white p-4">
               <Avatar instructor={instructor} name={name} wide={false} />
               <span className="min-w-0">
                 <b className="block text-base">{name}</b>
-                {biography && <span className="mt-2 block break-words text-sm leading-relaxed text-gray-500">{biography}</span>}
+                {/* Only the first 3 lines of the text, ending with "…" */}
+                {biography && (
+                  <span
+                    className="mt-1.5 block break-words text-sm leading-relaxed text-gray-500"
+                    style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                  >
+                    {biography}
+                  </span>
+                )}
               </span>
             </div>
           );
@@ -286,7 +301,14 @@ export function InstructorList({ wide = false }) {
         // About us: card that grows and shows details when the mouse is over it
         // (or when it is tapped on a phone / reached with the Tab key).
         return (
-          <div key={instructor.id} tabIndex={0} className="group relative outline-none">
+          <div
+            key={instructor.id}
+            tabIndex={inView ? 0 : -1}
+            aria-hidden={!inView}
+            className="group relative shrink-0 outline-none"
+            // Card width: the window width shared by pageSize cards (minus the gaps)
+            style={{ flexBasis: `calc((100% - ${pageSize - 1}rem) / ${pageSize})` }}
+          >
             {/* Normal card (keeps its place in the grid) */}
             <div className="flex h-full flex-col items-center gap-3.5 rounded-2xl border border-line bg-white p-5 text-center sm:p-6">
               <Avatar instructor={instructor} name={name} wide />
@@ -336,6 +358,7 @@ export function InstructorList({ wide = false }) {
           </div>
         );
       })}
+    </div>
     </div>
 
     {pageCount > 1 && (
@@ -391,9 +414,9 @@ export function InstructorList({ wide = false }) {
 
         <p className="w-full text-center text-xs text-gray-500">
           {t('public.instructorRange', {
-            first: currentPage * pageSize + 1,
+            first: currentPage + 1,
             last: Math.min(
-              (currentPage + 1) * pageSize,
+              currentPage + pageSize,
               instructors.length
             ),
             total: instructors.length

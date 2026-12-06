@@ -55,7 +55,7 @@ export default function About() {
         </div>
       </Section>
 
-      {/* ---------- Values ---------- */}      
+      {/* ---------- Values ---------- */}
       <Section alt>
         <SectionHead kicker={t('public.about.valuesKicker')} title={t('public.about.valuesTitle')} />
         <div className="grid gap-7 md:grid-cols-3">
@@ -73,10 +73,19 @@ export default function About() {
         <LevelCards />
       </Section>
 
-      <Section alt>
-        <SectionHead kicker={t('public.instructorsKicker')} title={t('public.about.instructorsTitle')} />
-        <InstructorList wide />
-      </Section>
+      {/* ---------- Instructors: navy blue band with white cards ---------- */}
+      <section className="bg-brand py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-8 flex max-w-2xl flex-col gap-2">
+            <span className="kicker text-pitch-500">{t('public.instructorsKicker')}</span>
+            <h2 className="font-serif text-3xl font-semibold text-white sm:text-4xl">{t('public.about.instructorsTitle')}</h2>
+          </div>
+          {/* [&_p]:text-white/70 = small grey texts (loading, "1–4 of 6") become light so they can be read on navy */}
+          <div className="[&_p]:text-white/70">
+            <InstructorList wide />
+          </div>
+        </div>
+      </section>
 
       <Section>
         <SectionHead kicker={t('public.faqKicker')} title={t('public.about.faqTitle')} />
