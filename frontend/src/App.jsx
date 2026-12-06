@@ -1,5 +1,5 @@
 // All pages and who can see them.
-//   Public (anyone):  /  (Home)   /about   /contact   /login
+//   Public (anyone):  /  (Home)   /about   /contact   /gallery   /login
 //   Dashboard:        /dashboard redirects to the real Dashboard app
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -8,6 +8,7 @@ import PublicLayout from './components/public/PublicLayout.jsx';
 import Landing from './pages/Landing.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
+import Gallery from './pages/Gallery.jsx';
 import Login from './pages/Login.jsx';
 function DashboardRedirect() {
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/gallery" element={<Gallery />} />
       </Route>
       <Route path="/login" element={<Login />} />
 
