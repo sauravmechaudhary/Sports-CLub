@@ -57,8 +57,8 @@ export default function PublicLayout() {
   const pages = [
     { to: '/', icon: 'home', label: t('public.nav.home') },
     { to: '/about', icon: 'about', label: t('public.nav.about') },
-    { to: '/contact', icon: 'contact', label: t('public.nav.contact') },
     { to: '/gallery', icon: 'gallery', label: i18n.language.startsWith('fi') ? 'Galleria' : 'Gallery' },
+    { to: '/contact', icon: 'contact', label: t('public.nav.contact') },
   ];
 
   return (
