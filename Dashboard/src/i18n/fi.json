@@ -641,6 +641,14 @@
     }
   },
   "Enrollment": {
+    "yourInterests": "Kiinnostuksen kohteesi",
+    "recommendedTitle": "Suositeltu sinulle",
+    "recommendedDescription": "Kiinnostuksen kohteitasi vastaavat harjoitusryhmät.",
+    "matchesInterests": "Vastaa kiinnostuksen kohteitasi",
+    "otherClassesTitle": "Tutustu muihin ryhmiin",
+    "otherClassesDescription": "Tutustu muihin lajeihin ja kokeile jotain uutta.",
+    "noRecommendedGroups": "Kiinnostuksen kohteitasi vastaavia ryhmiä ei ole tällä hetkellä saatavilla.",
+    "noOtherGroups": "Muita ryhmiä ei ole tällä hetkellä saatavilla.",
     "title": "Ryhmät",
     "discoverTitle": "Tutustu ryhmiin",
     "intro": "Löydä harjoitusryhmä ja hae mukaan.",

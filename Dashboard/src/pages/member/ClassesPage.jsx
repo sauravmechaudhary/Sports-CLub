@@ -40,7 +40,7 @@ const REQUEST_STATUSES = [
   "WITHDRAWN",
 ];
 
-function useEnrollmentList(load, page, status, version) {
+function useEnrollmentList(load, page, status, version, scope) {
   const [state, setState] = useState({
     data: null,
     error: null,
@@ -60,6 +60,7 @@ function useEnrollmentList(load, page, status, version) {
       page,
       pageSize: PAGE_SIZE,
       ...(status ? { status } : {}),
+      ...(scope ? { scope } : {}),
     };
 
     load(query).then(
@@ -86,7 +87,7 @@ function useEnrollmentList(load, page, status, version) {
     return () => {
       active = false;
     };
-  }, [load, page, status, version]);
+  }, [load, page, status, version, scope]);
 
   return state;
 }
@@ -136,6 +137,7 @@ function EnrollmentPagination({
 
 function GroupCard({
   group,
+  recommended = false,
   disabled,
   onRequest,
   onWithdraw,
@@ -151,7 +153,22 @@ function GroupCard({
     .join(", ");
 
   return (
-    <Card className="flex min-w-0 flex-col gap-3">
+    <Card
+      className={
+        "flex min-w-0 flex-col gap-3" +
+        (recommended
+          ? " ring-1 ring-brand-500 !border-brand-500 !bg-brand-500/5"
+          : "")
+      }
+    >
+      {recommended && (
+        <p className="text-sm font-semibold text-neutral-800">
+          <span aria-hidden="true" className="mr-1 text-brand-600">
+            ★
+          </span>
+          {t("matchesInterests")}
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="break-words text-lg font-semibold">
           {group.name}
@@ -227,6 +244,77 @@ function GroupCard({
           )}
       </div>
     </Card>
+  );
+}
+
+function ClassDiscoverySection({
+  headingId,
+  title,
+  description,
+  groups,
+  page,
+  onPageChange,
+  recommended = false,
+  emptyMessage,
+  disabled,
+  onRetry,
+  onRequest,
+  onWithdraw,
+}) {
+  return (
+    <section aria-labelledby={headingId}>
+      <h2
+        id={headingId}
+        className="text-xl font-semibold"
+      >
+        {title}
+      </h2>
+
+      {description && (
+        <p className="mt-1 text-sm text-neutral-600">
+          {description}
+        </p>
+      )}
+
+      <div className="mt-4">
+        {!groups.data ? (
+          <PageStatus
+            error={groups.error}
+            onRetry={onRetry}
+          />
+        ) : (
+          <>
+            {groups.data.items.length === 0 ? (
+              <Card>
+                <p className="text-neutral-600">
+                  {emptyMessage}
+                </p>
+              </Card>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {groups.data.items.map((group) => (
+                  <GroupCard
+                    key={group.id}
+                    group={group}
+                    recommended={recommended}
+                    disabled={disabled}
+                    onRequest={onRequest}
+                    onWithdraw={onWithdraw}
+                  />
+                ))}
+              </div>
+            )}
+
+            <EnrollmentPagination
+              page={page}
+              totalPages={groups.data.totalPages}
+              onChange={onPageChange}
+              disabled={disabled}
+            />
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -309,6 +397,7 @@ export function ClassesPage() {
   usePageTitle(t("title"));
 
   const [groupPage, setGroupPage] = useState(1);
+  const [recommendedPage, setRecommendedPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
   const [status, setStatus] = useState("");
   const [version, setVersion] = useState(0);
@@ -318,12 +407,28 @@ export function ClassesPage() {
 
   const mutationLock = useRef(false);
 
+  const recommended = useEnrollmentList(
+    enrollmentApi.listAvailableGroups,
+    recommendedPage,
+    "",
+    version,
+    "recommended",
+  );
+
   const groups = useEnrollmentList(
     enrollmentApi.listAvailableGroups,
     groupPage,
     "",
     version,
+    "other",
   );
+
+  const interests =
+    recommended.data?.interests ??
+    groups.data?.interests ??
+    [];
+
+  const hasInterests = interests.length > 0;
 
   const history = useEnrollmentList(
     enrollmentApi.listOwnRequests,
@@ -332,7 +437,10 @@ export function ClassesPage() {
     version,
   );
 
-  const loading = groups.loading || history.loading;
+  const loading =
+    recommended.loading ||
+    groups.loading ||
+    history.loading;
   const disabled = busy || loading;
 
   useEffect(() => {
@@ -345,6 +453,18 @@ export function ClassesPage() {
       );
     }
   }, [groups.data, groupPage]);
+
+  useEffect(() => {
+    if (
+      recommended.data &&
+      recommendedPage >
+        Math.max(recommended.data.totalPages, 1)
+    ) {
+      setRecommendedPage(
+        Math.max(recommended.data.totalPages, 1),
+      );
+    }
+  }, [recommended.data, recommendedPage]);
 
   useEffect(() => {
     if (
@@ -461,50 +581,66 @@ export function ClassesPage() {
       )}
 
       <div className="space-y-6">
-        <section aria-labelledby="discover-classes-heading">
-          <h2
-            id="discover-classes-heading"
-            className="mb-4 text-xl font-semibold"
-          >
-            {t("discoverTitle")}
-          </h2>
+        {hasInterests && (
+          <section aria-labelledby="member-interests-heading">
+            <h2
+              id="member-interests-heading"
+              className="mb-3 text-sm font-semibold"
+            >
+              {t("yourInterests")}
+            </h2>
 
-          {!groups.data ? (
-            <PageStatus
-              error={groups.error}
-              onRetry={refresh}
-            />
-          ) : (
-            <>
-              {groups.data.items.length === 0 ? (
-                <Card>
-                  <p className="text-neutral-600">
-                    {t("noGroups")}
-                  </p>
-                </Card>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {groups.data.items.map((group) => (
-                    <GroupCard
-                      key={group.id}
-                      group={group}
-                      disabled={disabled}
-                      onRequest={requestToJoin}
-                      onWithdraw={withdrawRequest}
-                    />
-                  ))}
-                </div>
-              )}
+            <div className="flex flex-wrap gap-2">
+              {interests.map((interest) => (
+                <span
+                  key={interest.id}
+                  className="rounded-full border border-brand-500 bg-brand-500/10 px-3 py-1.5 text-sm font-medium"
+                >
+                  {interest.name}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
 
-              <EnrollmentPagination
-                page={groupPage}
-                totalPages={groups.data.totalPages}
-                onChange={setGroupPage}
-                disabled={disabled}
-              />
-            </>
-          )}
-        </section>
+        {(hasInterests || !recommended.data) && (
+          <ClassDiscoverySection
+            headingId="recommended-classes-heading"
+            title={t("recommendedTitle")}
+            description={t("recommendedDescription")}
+            groups={recommended}
+            page={recommendedPage}
+            onPageChange={setRecommendedPage}
+            recommended
+            emptyMessage={t("noRecommendedGroups")}
+            disabled={disabled}
+            onRetry={refresh}
+            onRequest={requestToJoin}
+            onWithdraw={withdrawRequest}
+          />
+        )}
+
+        <div className={hasInterests ? "border-t border-neutral-200 pt-6" : ""}>
+          <ClassDiscoverySection
+            headingId="discover-classes-heading"
+            title={t(
+              hasInterests ? "otherClassesTitle" : "discoverTitle"
+            )}
+            description={
+              hasInterests ? t("otherClassesDescription") : undefined
+            }
+            groups={groups}
+            page={groupPage}
+            onPageChange={setGroupPage}
+            emptyMessage={t(
+              hasInterests ? "noOtherGroups" : "noGroups"
+            )}
+            disabled={disabled}
+            onRetry={refresh}
+            onRequest={requestToJoin}
+            onWithdraw={withdrawRequest}
+          />
+        </div>
 
         <Card
           title={t("historyTitle")}

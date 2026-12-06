@@ -41,13 +41,16 @@ function pagination(req) {
     };
 }
 
-function paginatedResponse(res, items, count, paging) {
+function paginatedResponse(
+    res, items, count, paging, metadata = {}
+) {
     return res.json({
         items,
         page: paging.page,
         pageSize: paging.pageSize,
         total: count,
-        totalPages: Math.ceil(count / paging.pageSize)
+        totalPages: Math.ceil(count / paging.pageSize),
+        ...metadata
     });
 }
 
@@ -95,8 +98,59 @@ async function listAvailableGroups(req, res) {
 
     try {
         const actorId = req.user.id;
+        const scope = req.query.scope ?? "all";
 
-        const { data, error, count } = await supabase
+        if (!["all", "recommended", "other"].includes(scope)) {
+            return sendError(res, 422, "validation");
+        }
+
+        // Read only the authenticated user's discipline interests.
+        const {
+            data: interestRows,
+            error: interestsError
+        } = await supabase
+            .from("interests")
+            .select("discipline_id")
+            .eq("user_id", actorId);
+
+        if (interestsError) throw interestsError;
+
+        const interestIds = [
+            ...new Set(
+                (interestRows || [])
+                    .map(item => item.discipline_id)
+                    .filter(Boolean)
+            )
+        ];
+
+        const interestSet = new Set(interestIds);
+
+        let interests = [];
+
+        if (interestIds.length > 0) {
+            const {
+                data: disciplines,
+                error: disciplinesError
+            } = await supabase
+                .from("disciplines")
+                .select("id, name")
+                .in("id", interestIds)
+                .order("name", { ascending: true });
+
+            if (disciplinesError) throw disciplinesError;
+
+            interests = disciplines || [];
+        }
+
+        const metadata = { scope, interests };
+
+        if (scope === "recommended" && interestIds.length === 0) {
+            return paginatedResponse(
+                res, [], 0, paging, metadata
+            );
+        }
+
+        let groupsQuery = supabase
             .from("class_groups")
             .select(`
                 id,
@@ -134,7 +188,24 @@ async function listAvailableGroups(req, res) {
             .eq("ownEnrollment.member_id", actorId)
             .eq("ownTeaching.instructor_id", actorId)
             .eq("ownPending.member_id", actorId)
-            .eq("ownPending.status", "PENDING")
+            .eq("ownPending.status", "PENDING");
+
+        // Filter before pagination so recommendations
+        // are never hidden on later discovery pages.
+        if (scope === "recommended") {
+            groupsQuery = groupsQuery.in(
+                "discipline_id",
+                interestIds
+            );
+        } else if (scope === "other" && interestIds.length > 0) {
+            groupsQuery = groupsQuery.not(
+                "discipline_id",
+                "in",
+                `(${interestIds.join(",")})`
+            );
+        }
+
+        const { data, error, count } = await groupsQuery
             .order("name", { ascending: true })
             .order("id", { ascending: true })
             .range(paging.from, paging.to);
@@ -162,6 +233,9 @@ async function listAvailableGroups(req, res) {
 
             return {
                 ...groupRef(group),
+                matchesInterest: interestSet.has(
+                    group.disciplines?.id
+                ),
                 description: group.description,
 
                 instructors: group.eligibleInstructors
@@ -187,7 +261,9 @@ async function listAvailableGroups(req, res) {
             };
         });
 
-        return paginatedResponse(res, items, count, paging);
+        return paginatedResponse(
+            res, items, count, paging, metadata
+        );
 
     } catch (error) {
         return handleError(res, "listAvailableGroups", error);
