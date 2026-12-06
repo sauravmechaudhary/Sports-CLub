@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import { useFormatter, useTranslations } from "use-intl";
+import { useLocation } from "react-router";
 
 import { enrollmentApi } from "@/api/endpoints";
 import { errorToActionState } from "@/api/errors";
@@ -23,6 +24,16 @@ export function EnrollmentRequestsPanel({ onChanged }) {
   const tCommon = useTranslations("Common");
   const tAll = useTranslations();
   const format = useFormatter();
+
+  const location = useLocation();
+
+  const notificationRequestId =
+    new URLSearchParams(location.search).get("requestId");
+
+  const [highlightedRequestId, setHighlightedRequestId] =
+    useState(null);
+
+  const sectionRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [version, setVersion] = useState(0);
@@ -91,6 +102,50 @@ export function EnrollmentRequestsPanel({ onChanged }) {
       dialog.close();
     }
   }, [rejectItem]);
+
+  useEffect(() => {
+    if (location.hash !== "#enrollment-requests-heading") {
+      setHighlightedRequestId(null);
+      return;
+    }
+
+    setPage(1);
+    setHighlightedRequestId(notificationRequestId);
+
+    sectionRef.current?.scrollIntoView({
+      block: "start",
+    });
+  }, [
+    location.key,
+    location.hash,
+    notificationRequestId,
+  ]);
+
+  useEffect(() => {
+    if (
+      loading ||
+      !data ||
+      !highlightedRequestId ||
+      location.hash !== "#enrollment-requests-heading"
+    ) {
+      return;
+    }
+
+    const matchingRequest = data.items.find(
+      (item) => item.id === highlightedRequestId,
+    );
+
+    if (!matchingRequest) return;
+
+    document
+      .getElementById(`incoming-request-${matchingRequest.id}`)
+      ?.scrollIntoView({ block: "center" });
+  }, [
+    data,
+    loading,
+    highlightedRequestId,
+    location.hash,
+  ]);
 
   function manualRefresh() {
     setNotice(null);
@@ -191,7 +246,8 @@ export function EnrollmentRequestsPanel({ onChanged }) {
 
   return (
     <section
-      className="mb-6"
+      ref={sectionRef}
+      className="mb-6 scroll-mt-4"
       aria-labelledby="enrollment-requests-heading"
     >
       <Card
@@ -270,7 +326,13 @@ export function EnrollmentRequestsPanel({ onChanged }) {
                 return (
                   <li
                     key={item.id}
-                    className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    id={`incoming-request-${item.id}`}
+                    className={
+                      "flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" +
+                      (item.id === highlightedRequestId
+                        ? " rounded-lg bg-brand-500/10 ring-1 ring-brand-500 px-3"
+                        : "")
+                    }
                   >
                     <div className="min-w-0 space-y-1">
                       <p className="break-words font-semibold">

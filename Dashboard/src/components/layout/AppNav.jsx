@@ -18,6 +18,7 @@ import { Link, useLocation } from "react-router";
 import { useTranslations } from "use-intl";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NotificationMenu } from "@/components/notifications/NotificationMenu";
 import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { cx } from "@/lib/cx";
@@ -82,15 +83,16 @@ export function AppNav({ role, name }) {
   return (
     <>
       {/* Phones: top bar with the app name, language and log out */}
-      <header className="flex items-center justify-between gap-2 bg-navy px-4 py-2 text-white md:hidden">
+      <header className="relative flex items-center justify-between gap-2 bg-navy px-3 py-2 text-white md:hidden">
         <a
           href={`${SITE_URL}/`}
-          className="flex min-w-0 items-center gap-2 font-display text-lg font-bold uppercase leading-tight tracking-wide transition-opacity hover:opacity-80"
+          className="flex min-w-0 items-center gap-2 font-display text-sm font-bold uppercase sm:text-lg leading-tight tracking-wide transition-opacity hover:opacity-80"
         >
           <Logo />
           {t("appName")}
         </a>
         <div className="flex shrink-0 items-center gap-1">
+          <NotificationMenu tone="dark" />
           <LanguageSwitcher tone="dark" />
           {/* Icon only, so the app name has room on narrow phones. */}
           <LogoutButton label={t("logout")} iconOnly />

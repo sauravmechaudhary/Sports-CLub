@@ -28,6 +28,7 @@ import { SignUpDonePage } from "@/pages/auth/SignUpDonePage";
 import { SignUpPage } from "@/pages/auth/SignUpPage";
 import { CalendarPage } from "@/pages/calendar/CalendarPage";
 import { ClassesPage } from "@/pages/member/ClassesPage";
+import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
 import { ProfilePage } from "@/pages/profile/ProfilePage";
 import { ParticipantsPage } from "@/pages/teaching/ParticipantsPage";
 import { TeachingPage } from "@/pages/teaching/TeachingPage";
@@ -70,6 +71,7 @@ export function App() {
           >
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route element={<RequireAuth roles={["MEMBER", "INSTRUCTOR"]} />}>
               <Route path="classes" element={<ClassesPage />} />
             </Route>

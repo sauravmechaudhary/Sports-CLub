@@ -289,3 +289,63 @@ export const messagesApi = {
   resolve: (id) => request("PATCH", `/admin/messages/${id}/resolve`),
   reopen: (id) => request("PATCH", `/admin/messages/${id}/reopen`),
 };
+
+// ---- Personal notifications ----
+
+function notificationRequest(
+  method,
+  path,
+  { query, signal, expectedUserId } = {},
+) {
+  if (USE_MOCK) {
+    throw new Error(
+      "Notifications require the real backend",
+    );
+  }
+
+  if (!expectedUserId) {
+    throw new Error(
+      "Notification requests require an authenticated user ID",
+    );
+  }
+
+  return request(method, path, {
+    query,
+    signal,
+    expectedUserId,
+    suppressUnauthorizedLogout: true,
+  });
+}
+
+export const notificationsApi = {
+  /** query: { page?, limit?, status? } -> { notifications, pagination } */
+  list: (query = {}, options = {}) =>
+    notificationRequest("GET", "/notifications", {
+      ...options,
+      query,
+    }),
+
+  /** -> { unreadCount } */
+  unreadCount: (options) =>
+    notificationRequest(
+      "GET", "/notifications/unread-count", options,
+    ),
+
+  /** -> { notification: { id, read_at } } */
+  markRead: (id, options) =>
+    notificationRequest(
+      "PATCH", `/notifications/${id}/read`, options,
+    ),
+
+  /** -> { notification: { id, read_at } } */
+  markUnread: (id, options) =>
+    notificationRequest(
+      "PATCH", `/notifications/${id}/unread`, options,
+    ),
+
+  /** -> { updatedCount } */
+  markAllRead: (options) =>
+    notificationRequest(
+      "PATCH", "/notifications/read-all", options,
+    ),
+};

@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import { useFormatter, useTranslations } from "use-intl";
+import { useLocation } from "react-router";
 
 import { enrollmentApi } from "@/api/endpoints";
 import { errorToActionState } from "@/api/errors";
@@ -322,6 +323,7 @@ function HistoryItem({
   item,
   disabled,
   onWithdraw,
+  highlighted = false,
 }) {
   const t = useTranslations("Enrollment");
   const format = useFormatter();
@@ -336,7 +338,15 @@ function HistoryItem({
   }
 
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
+    <li
+      id={`enrollment-request-${item.id}`}
+      className={
+        "flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between" +
+        (highlighted
+          ? " rounded-lg bg-brand-500/10 ring-1 ring-brand-500 px-3"
+          : "")
+      }
+    >
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="break-words font-semibold">
@@ -398,8 +408,20 @@ export function ClassesPage() {
 
   const [groupPage, setGroupPage] = useState(1);
   const [recommendedPage, setRecommendedPage] = useState(1);
+  const location = useLocation();
+  const notificationParams = new URLSearchParams(location.search);
+  const requestedStatus = notificationParams.get("status");
+  const notificationRequestId = notificationParams.get("requestId");
+
+  const notificationStatus = REQUEST_STATUSES.includes(requestedStatus)
+    ? requestedStatus
+    : "";
+
   const [historyPage, setHistoryPage] = useState(1);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(notificationStatus);
+  const [highlightedRequestId, setHighlightedRequestId] = useState(null);
+
+  const historyRef = useRef(null);
   const [version, setVersion] = useState(0);
 
   const [busy, setBusy] = useState(false);
@@ -476,6 +498,52 @@ export function ClassesPage() {
       );
     }
   }, [history.data, historyPage]);
+
+  useEffect(() => {
+    if (location.hash !== "#enrollment-history") return;
+
+    setStatus(notificationStatus);
+    setHistoryPage(1);
+    setHighlightedRequestId(notificationRequestId);
+
+    historyRef.current?.scrollIntoView({
+      block: "start",
+    });
+  }, [
+    location.key,
+    location.hash,
+    notificationStatus,
+    notificationRequestId,
+  ]);
+
+  useEffect(() => {
+    if (
+      !highlightedRequestId ||
+      !history.data ||
+      history.loading ||
+      status !== notificationStatus ||
+      location.hash !== "#enrollment-history"
+    ) {
+      return;
+    }
+
+    const matchingRequest = history.data.items.find(
+      (item) => item.id === highlightedRequestId,
+    );
+
+    if (!matchingRequest) return;
+
+    document
+      .getElementById(`enrollment-request-${matchingRequest.id}`)
+      ?.scrollIntoView({ block: "center" });
+  }, [
+    highlightedRequestId,
+    history.data,
+    history.loading,
+    status,
+    notificationStatus,
+    location.hash,
+  ]);
 
   function manualRefresh() {
     setNotice(null);
@@ -642,6 +710,11 @@ export function ClassesPage() {
           />
         </div>
 
+        <div
+          id="enrollment-history"
+          ref={historyRef}
+          className="scroll-mt-4"
+        >
         <Card
           title={t("historyTitle")}
           actions={
@@ -653,6 +726,7 @@ export function ClassesPage() {
               onChange={(event) => {
                 setStatus(event.target.value);
                 setHistoryPage(1);
+                setHighlightedRequestId(null);
               }}
             >
               <option value="">
@@ -685,6 +759,7 @@ export function ClassesPage() {
                       key={item.id}
                       item={item}
                       disabled={disabled}
+                      highlighted={item.id === highlightedRequestId}
                       onWithdraw={withdrawRequest}
                     />
                   ))}
@@ -700,6 +775,7 @@ export function ClassesPage() {
             </>
           )}
         </Card>
+        </div>
       </div>
     </>
   );

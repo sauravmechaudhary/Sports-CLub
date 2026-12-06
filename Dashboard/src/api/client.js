@@ -91,11 +91,40 @@ function buildPath(path, query) {
  * Sends a request and returns the parsed JSON (or null for 204 No Content).
  * With `raw: true` it returns the Response itself, e.g. for file downloads.
  */
-export async function request(method, path, { query, body, raw } = {}) {
+export async function request(
+  method,
+  path,
+  {
+    query,
+    body,
+    raw,
+    signal,
+    expectedUserId,
+    suppressUnauthorizedLogout = false,
+  } = {},
+) {
+  signal?.throwIfAborted();
+
   const url = buildPath(path, query);
+  const session = USE_MOCK
+    ? null
+    : (await supabase.auth.getSession()).data.session;
+
+  signal?.throwIfAborted();
+
+  if (
+    expectedUserId !== undefined &&
+    session?.user?.id !== expectedUserId
+  ) {
+    throw new DOMException(
+      "Authenticated account changed",
+      "AbortError",
+    );
+  }
+
   const token = USE_MOCK
-  ? getToken()
-  : (await supabase.auth.getSession()).data.session?.access_token ?? null;
+    ? getToken()
+    : session?.access_token ?? null;
   const headers = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   const isFormData =
@@ -108,6 +137,7 @@ export async function request(method, path, { query, body, raw } = {}) {
   const init = {
     method,
     headers,
+    signal,
     body: body === undefined
       ? undefined
       : isFormData
@@ -124,11 +154,34 @@ export async function request(method, path, { query, body, raw } = {}) {
     } else {
       response = await fetch(`${API_URL}${url}`, init);
     }
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || error?.name === "AbortError") {
+      throw error;
+    }
     throw new ApiError(0, { error: "network" });
   }
 
-  if (response.status === 401 && token) {
+  signal?.throwIfAborted();
+
+  if (expectedUserId !== undefined) {
+    const currentSession =
+      (await supabase.auth.getSession()).data.session;
+
+    signal?.throwIfAborted();
+
+    if (currentSession?.user?.id !== expectedUserId) {
+      throw new DOMException(
+        "Authenticated account changed",
+        "AbortError",
+      );
+    }
+  }
+
+  if (
+    response.status === 401 &&
+    token &&
+    !suppressUnauthorizedLogout
+  ) {
   if (USE_MOCK) {
     setToken(null);
   } else {

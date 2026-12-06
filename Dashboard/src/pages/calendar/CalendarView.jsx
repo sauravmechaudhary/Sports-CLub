@@ -9,7 +9,8 @@ import fiLocale from "@fullcalendar/react/locales/fi";
 import classicTheme from "@fullcalendar/react/themes/classic";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 
 import { calendarApi } from "@/api/endpoints";
@@ -32,6 +33,27 @@ const VIEWS = [
 const CALENDAR_LOCALES = [fiLocale];
 
 const MOBILE_QUERY = "(max-width: 767px)";
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function validNotificationDate(value) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return undefined;
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+
+  return (
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  )
+    ? value
+    : undefined;
+}
 
 function subscribeToScreenSize(onChange) {
   const query = window.matchMedia(MOBILE_QUERY);
@@ -63,6 +85,26 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
   const tDay = useTranslations("Weekdays");
   const locale = useLocale();
   const calendarRef = useRef(null);
+  const location = useLocation();
+
+  const notificationParams = new URLSearchParams(location.search);
+
+  const notificationDate = validNotificationDate(
+    notificationParams.get("date"),
+  );
+
+  const requestedSessionId = notificationParams.get("sessionId");
+
+  const notificationSessionId =
+    UUID_PATTERN.test(requestedSessionId ?? "")
+      ? requestedSessionId
+      : null;
+
+  useEffect(() => {
+    if (!notificationDate) return;
+
+    calendarRef.current?.getApi().gotoDate(notificationDate);
+  }, [location.key, notificationDate]);
   // The "add or remove by weekday" dialog: null when closed. A new key resets its forms.
   const [bulk, setBulk] = useState(null);
   const openBulk = (weekday) =>
@@ -252,6 +294,7 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
           plugins={[classicTheme, dayGridPlugin, timeGridPlugin, listPlugin]}
           ref={calendarRef}
           initialView={initialView}
+          initialDate={notificationDate}
           datesSet={handleDatesSet}
           headerToolbar={false}
           locales={CALENDAR_LOCALES}
@@ -263,9 +306,12 @@ function Calendar({ isAdmin, filterOptions, initialView }) {
           eventClick={handleEventClick}
           {...(canBulkEdit ? { dayHeaderContent: renderDayHeader } : {})}
           eventClass={(info) =>
-            info.event.extendedProps.status === "CANCELLED"
-              ? "is-cancelled"
-              : ""
+            cx(
+              info.event.extendedProps.status === "CANCELLED"
+                && "is-cancelled",
+              notificationSessionId === info.event.id
+                && "ring-2 ring-brand-500 ring-inset",
+            )
           }
           eventTimeFormat={{
             hour: "2-digit",

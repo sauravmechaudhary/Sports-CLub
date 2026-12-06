@@ -11,6 +11,7 @@ const memberRoutes = require("./routes/memberRoutes");
 const authRoutes = require("./routes/authRoutes");
 const teachingRoutes = require("./routes/teachingRoutes");
 const publicRoutes = require("./routes/publicRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 const app = express();
 
 app.use(cors({
@@ -27,6 +28,7 @@ app.use("/api", memberRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/teaching", teachingRoutes);
 app.use("/api/public", publicRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Basic backend health check
 app.get("/", (req, res) => {
