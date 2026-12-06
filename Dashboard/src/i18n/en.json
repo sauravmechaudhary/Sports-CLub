@@ -641,6 +641,14 @@
     }
   },
   "Enrollment": {
+    "yourInterests": "Your interests",
+    "recommendedTitle": "Recommended for you",
+    "recommendedDescription": "Classes matching your selected interests.",
+    "matchesInterests": "Matches your interests",
+    "otherClassesTitle": "Discover other classes",
+    "otherClassesDescription": "Explore other disciplines and try something new.",
+    "noRecommendedGroups": "No classes matching your interests are currently available.",
+    "noOtherGroups": "No other classes are currently available.",
     "title": "Classes",
     "discoverTitle": "Discover classes",
     "intro": "Find a training group and request to join.",
