@@ -74,8 +74,7 @@
     "levels": "Levels",
     "export": "Export",
     "auditLog": "Audit log",
-    "more": "More",
-    "messages": "Messages"
+    "more": "More"
   },
   "Validation": {
     "rateLimited": "Too many attempts. Please wait and try again later.",
@@ -367,8 +366,7 @@
       "levelsDesc": "Beginner, Intermediate and Advanced.",
       "exportDesc": "Download data as CSV, XML or JSON.",
       "auditLogDesc": "See every admin change and export.",
-      "profileDesc": "Your own details and password.",
-      "messagesDesc": "Read and manage contact messages from visitors."
+      "profileDesc": "Your own details and password."
     },
     "people": {
       "title": "People",
@@ -759,42 +757,6 @@
       "duplicateAttendanceEntry": "A participant appears more than once in the attendance submission.",
       "batchTooLarge": "A maximum of 500 attendance changes can be saved at once."
     }
-  },
-  "Messages": {
-    "title": "Contact messages",
-    "intro": "Read and manage messages submitted through the public contact form.",
-    "inbox": "Inbox",
-    "status": "Status",
-    "topic": "Topic",
-    "allTopics": "All topics",
-    "empty": "No messages found.",
-    "selectMessage": "Select a message",
-    "selectMessageHint": "Choose a message from the inbox to read its contents.",
-    "messageDetails": "Message details",
-    "messageContent": "Message",
-    "received": "Received",
-    "markRead": "Mark as read",
-    "resolve": "Resolve message",
-    "reopen": "Reopen message",
-    "back": "Back to inbox",
-    "actionError": "The action failed. Please try again.",
-    "unreadCount": "{count, plural, =0 {No unread messages} one {# unread message} other {# unread messages}}",
-    "totalCount": "{count, plural, =0 {No messages} one {# message in total} other {# messages in total}}",
-    "readAt": "Read: {date}",
-    "resolvedAt": "Resolved: {date}",
-    "statuses": {
-      "all": "All messages",
-      "unread": "Unread",
-      "read": "Read",
-      "resolved": "Resolved"
-    },
-    "topics": {
-      "general": "General",
-      "membership": "Membership",
-      "training": "Training"
-    },
-    "replyEmail": "Reply via Email",
-    "replyBody": "Hello,\n\nThank you for contacting Sports Club.\n\nRegarding your enquiry:\n\nYour original message:\n{message}\n\nWe appreciate your interest in Sports Club. Please let us know if you have any further questions.\n\nBest regards,\nSports Club Administration\nSports Club | Helsinki"
   },
   "Notifications": {
     "title": "Notifications",

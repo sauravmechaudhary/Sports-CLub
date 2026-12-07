@@ -7,7 +7,6 @@ import {
   GraduationCap,
   Layers,
   LogOut,
-  Mail,
   ScrollText,
   SignalHigh,
   Swords,
@@ -35,7 +34,6 @@ const ITEMS = {
   levels: { key: "levels", href: "/admin/levels", icon: SignalHigh },
   export: { key: "export", href: "/admin/export", icon: Download },
   auditLog: { key: "auditLog", href: "/admin/audit-log", icon: ScrollText },
-  messages: { key: "messages", href: "/admin/messages", icon: Mail },
   more: { key: "more", href: "/admin", icon: Ellipsis },
 };
 
@@ -53,7 +51,6 @@ const SIDEBAR = {
     "levels",
     "export",
     "auditLog",
-    "messages",
     "profile",
   ],
 };

@@ -2,7 +2,6 @@ import {
   Clock,
   Download,
   Layers,
-  Mail,
   ScrollText,
   SignalHigh,
   Swords,
@@ -69,12 +68,6 @@ export function AdminHubPage() {
       title: tNav("auditLog"),
       text: t("auditLogDesc"),
       icon: ScrollText,
-    },
-    {
-      href: "/admin/messages",
-      title: tNav("messages"),
-      text: t("messagesDesc"),
-      icon: Mail,
     },
     {
       href: "/profile",
