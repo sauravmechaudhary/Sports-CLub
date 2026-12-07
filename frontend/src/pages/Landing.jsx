@@ -2,19 +2,16 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Section, SectionHead, LevelCards, InstructorList, JoinBanner, DisciplineGrid } from '../components/public/Sections.jsx';
-import { WEEKLY_SCHEDULE } from '../data/clubInfo.js';
+import WeeklySchedule from '../components/public/WeeklySchedule.jsx';
 import NextTraining from '../components/public/NextTraining.jsx';
-import { locale, capitalize } from '../lib/dates.js';
 import { useAuthLink } from '../lib/authLinks.js';
-import LevelBadge from '../components/LevelBadge.jsx';
 import TeachSection from '../components/public/TeachSection.jsx';
 import HeroSlideshow from '../components/public/HeroSlideshow.jsx';
 import MembershipPlans from '../components/public/MembershipPlans.jsx';
 
 export default function Landing() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const authLink = useAuthLink();
-  const dayName = (day) => capitalize(new Date(2026, 10, 1 + day).toLocaleDateString(locale(i18n.language), { weekday: 'long' })); // Nov 1 2026 is a Sunday
 
   return (
     <>
@@ -64,24 +61,7 @@ export default function Landing() {
         <div className="grid items-start gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <SectionHead kicker={t('public.home.scheduleKicker')} title={t('public.home.scheduleTitle')} />
-            <div className="overflow-x-auto">
-              <table className="w-full text-[15px]">
-                <thead>
-                  <tr className="border-b-2 border-brand text-left text-xs uppercase tracking-wider text-gray-500">
-                    <th className="px-3 py-2.5">{t('public.home.day')}</th><th className="px-3 py-2.5">{t('public.home.time')}</th><th className="px-3 py-2.5">{t('common.level')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {WEEKLY_SCHEDULE.map((s) => (
-                    <tr key={`${s.day}-${s.start}`} className="border-b border-line">
-                      <td className="whitespace-nowrap px-3 py-3">{dayName(s.day)}</td>
-                      <td className="whitespace-nowrap px-3 py-3 font-semibold tabular-nums">{s.start}–{s.end}</td>
-                      <td className="whitespace-nowrap px-3 py-3"><LevelBadge level={s.level} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <WeeklySchedule />
           </div>
           <div>
             <SectionHead kicker={t('public.instructorsKicker')} title={t('public.home.instructorsTitle')} />

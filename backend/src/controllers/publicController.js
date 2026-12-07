@@ -196,7 +196,88 @@ async function getPublicInstructorAvatar(req, res) {
     }
 }
 
+
+// Return the next five public training sessions,
+// including sessions that are currently in progress.
+async function getWeeklySchedule(req, res) {
+    res.setHeader("Cache-Control", "no-store");
+
+    try {
+        const now = new Date().toISOString();
+
+        const { data, error } = await supabase
+            .from("class_sessions")
+            .select(`
+                starts_at,
+                ends_at,
+                class_groups!inner(
+                    levels!inner(
+                        name,
+                        sort_order
+                    )
+                )
+            `)
+            .eq("status", "SCHEDULED")
+            .eq("is_public", true)
+            .eq("class_groups.is_active", true)
+            .eq("class_groups.is_public", true)
+            .gt("ends_at", now)
+            .order("starts_at", { ascending: true })
+            .order("id", { ascending: true })
+            .limit(5);
+
+        if (error) throw error;
+
+        const schedule = (data || []).map(session => {
+            const levelData = session.class_groups?.levels;
+
+            const startsAt = session.starts_at;
+            const endsAt = session.ends_at;
+
+            const startMs = Date.parse(startsAt);
+            const endMs = Date.parse(endsAt);
+
+            const level = levelData?.sort_order;
+            const levelName = levelData?.name;
+
+            if (
+                !Number.isFinite(startMs) ||
+                !Number.isFinite(endMs) ||
+                endMs <= startMs ||
+                !Number.isInteger(level) ||
+                typeof levelName !== "string" ||
+                !levelName.trim()
+            ) {
+                throw new Error("invalidSchedule");
+            }
+
+            return {
+                startsAt,
+                endsAt,
+                level,
+                levelName
+            };
+        });
+
+        return res.json({
+            schedule,
+            serverTime: new Date().toISOString()
+        });
+
+    } catch (error) {
+        console.error(
+            "Public upcoming schedule query failed:",
+            error.code || "unknown"
+        );
+
+        return res.status(503).json({
+            error: "scheduleUnavailable"
+        });
+    }
+}
+
 module.exports = {
+    getWeeklySchedule,
     getNextTraining,
     getPublicInstructors,
     getPublicInstructorAvatar

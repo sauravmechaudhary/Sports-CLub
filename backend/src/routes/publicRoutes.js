@@ -3,6 +3,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 
 const {
+    getWeeklySchedule,
     getNextTraining,
     getPublicInstructors,
     getPublicInstructorAvatar
@@ -23,6 +24,13 @@ const publicLimiter = rateLimit({
         });
     }
 });
+
+// Public upcoming training sessions.
+router.get(
+    "/weekly-schedule",
+    publicLimiter,
+    getWeeklySchedule
+);
 
 // Next public training.
 router.get(
