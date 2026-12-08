@@ -8,6 +8,7 @@ import {
   Layers,
   LogOut,
   Mail,
+  Images,
   ScrollText,
   SignalHigh,
   Swords,
@@ -36,6 +37,7 @@ const ITEMS = {
   export: { key: "export", href: "/admin/export", icon: Download },
   auditLog: { key: "auditLog", href: "/admin/audit-log", icon: ScrollText },
   messages: { key: "messages", href: "/admin/messages", icon: Mail },
+  gallery: { key: "gallery", href: "/admin/gallery", icon: Images },
   more: { key: "more", href: "/admin", icon: Ellipsis },
 };
 
@@ -54,6 +56,7 @@ const SIDEBAR = {
     "export",
     "auditLog",
     "messages",
+    "gallery",
     "profile",
   ],
 };

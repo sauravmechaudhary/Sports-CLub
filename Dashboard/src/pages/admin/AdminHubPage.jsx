@@ -3,6 +3,7 @@ import {
   Download,
   Layers,
   Mail,
+  Images,
   ScrollText,
   SignalHigh,
   Swords,
@@ -75,6 +76,12 @@ export function AdminHubPage() {
       title: tNav("messages"),
       text: t("messagesDesc"),
       icon: Mail,
+    },
+    {
+      href: "/admin/gallery",
+      title: tNav("gallery"),
+      text: t("galleryDesc"),
+      icon: Images,
     },
     {
       href: "/profile",

@@ -8,6 +8,7 @@ import { NotFound } from "@/components/ui/MessagePage";
 import { IN_POPUP, tellSite } from "@/lib/embed";
 import { AdminHubPage } from "@/pages/admin/AdminHubPage";
 import { MessagesPage } from "@/pages/admin/MessagesPage";
+import { GalleryPage } from "@/pages/admin/GalleryPage";
 import { AuditLogPage } from "@/pages/admin/AuditLogPage";
 import { DisciplinesPage } from "@/pages/admin/DisciplinesPage";
 import { ExportPage } from "@/pages/admin/ExportPage";
@@ -106,6 +107,7 @@ export function App() {
               <Route path="export" element={<ExportPage />} />
               <Route path="audit-log" element={<AuditLogPage />} />
               <Route path="messages" element={<MessagesPage />} />
+              <Route path="gallery" element={<GalleryPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Route>

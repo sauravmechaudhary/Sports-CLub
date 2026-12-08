@@ -9,6 +9,7 @@ import Landing from './pages/Landing.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import Gallery from './pages/Gallery.jsx';
+import GalleryBridgePage from './pages/GalleryBridgePage.jsx';
 import Login from './pages/Login.jsx';
 function DashboardRedirect() {
   useEffect(() => {
@@ -29,6 +30,9 @@ export default function App() {
         <Route path="/gallery" element={<Gallery />} />
       </Route>
       <Route path="/login" element={<Login />} />
+
+      {/* Browser-local Gallery demonstration bridge */}
+      <Route path="/gallery-bridge" element={<GalleryBridgePage />} />
 
       {/* Compatibility redirect to the real Dashboard */}
       <Route path="/dashboard" element={<DashboardRedirect />} />
