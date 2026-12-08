@@ -74,7 +74,8 @@
     "levels": "Tasot",
     "export": "Vienti",
     "auditLog": "Muutosloki",
-    "more": "Lisää"
+    "more": "Lisää",
+    "messages": "Viestit"
   },
   "Validation": {
     "rateLimited": "Liian monta yritystä. Odota hetki ja yritä myöhemmin uudelleen.",
@@ -366,7 +367,8 @@
       "levelsDesc": "Aloittelija, keskitaso ja edistynyt.",
       "exportDesc": "Lataa tiedot CSV-, XML- tai JSON-muodossa.",
       "auditLogDesc": "Katso kaikki ylläpitäjien muutokset ja viennit.",
-      "profileDesc": "Omat tietosi ja salasanasi."
+      "profileDesc": "Omat tietosi ja salasanasi.",
+      "messagesDesc": "Lue ja hallitse vierailijoiden yhteydenottoviestejä."
     },
     "people": {
       "title": "Henkilöt",
@@ -757,6 +759,42 @@
       "duplicateAttendanceEntry": "Sama osallistuja esiintyy läsnäolomerkinnöissä useammin kuin kerran.",
       "batchTooLarge": "Kerralla voi tallentaa enintään 500 läsnäolomuutosta."
     }
+  },
+  "Messages": {
+    "title": "Yhteydenottoviestit",
+    "intro": "Lue ja hallitse julkisen yhteydenottolomakkeen kautta lähetettyjä viestejä.",
+    "inbox": "Saapuneet",
+    "status": "Tila",
+    "topic": "Aihe",
+    "allTopics": "Kaikki aiheet",
+    "empty": "Viestejä ei löytynyt.",
+    "selectMessage": "Valitse viesti",
+    "selectMessageHint": "Valitse viesti saapuneista lukeaksesi sen.",
+    "messageDetails": "Viestin tiedot",
+    "messageContent": "Viesti",
+    "received": "Vastaanotettu",
+    "markRead": "Merkitse luetuksi",
+    "resolve": "Merkitse ratkaistuksi",
+    "reopen": "Avaa uudelleen",
+    "back": "Takaisin viesteihin",
+    "actionError": "Toiminto epäonnistui. Yritä uudelleen.",
+    "unreadCount": "{count, plural, =0 {Ei lukemattomia viestejä} one {# lukematon viesti} other {# lukematonta viestiä}}",
+    "totalCount": "{count, plural, =0 {Ei viestejä} one {Yhteensä # viesti} other {Yhteensä # viestiä}}",
+    "readAt": "Luettu: {date}",
+    "resolvedAt": "Ratkaistu: {date}",
+    "statuses": {
+      "all": "Kaikki viestit",
+      "unread": "Lukemattomat",
+      "read": "Luetut",
+      "resolved": "Ratkaistut"
+    },
+    "topics": {
+      "general": "Yleinen",
+      "membership": "Jäsenyys",
+      "training": "Harjoittelu"
+    },
+    "replyEmail": "Vastaa sähköpostilla",
+    "replyBody": "Hei,\n\nKiitos yhteydenotostasi urheiluseuraan.\n\nViestisi aiheesta:\n\nAlkuperäinen viestisi:\n{message}\n\nArvostamme kiinnostustasi urheiluseuraamme. Kerrothan, jos sinulla on lisäkysymyksiä.\n\nYstävällisin terveisin,\nUrheiluseuran hallinto\nSports Club | Helsinki"
   },
   "Notifications": {
     "title": "Ilmoitukset",
